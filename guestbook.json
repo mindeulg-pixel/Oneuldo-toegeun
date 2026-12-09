@@ -1,7 +1,18 @@
 {
   "version": 1,
-  "updated": "2026-12-09T07:23:00Z",
+  "updated": "2026-12-09T07:52:56Z",
   "note": "《오늘도 퇴근》 진엔딩 공용 방명록. Google Forms 응답을 예약 작업이 이 파일로 옮겨 적고 git push 합니다.",
-  "entries": [],
-  "deletedIds": ["1792404840000", "1792491240000", "1792561440000"]
+  "entries": [
+    {
+      "id": "ACYDBNj_Rui0EABXcwUmHmb4T4HigjvnD1pDzZMTH8vYwM8fXSAuak7uR4hp9_CHVasEXoI",
+      "n": "노혜린",
+      "t": "치킨 먹고 사람 살렸네요 역시 치킨짱",
+      "ts": 1796802707897
+    }
+  ],
+  "deletedIds": [
+    "1792404840000",
+    "1792491240000",
+    "1792561440000"
+  ]
 }
