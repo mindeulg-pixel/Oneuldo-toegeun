@@ -42,13 +42,6 @@
   --safe:env(safe-area-inset-bottom,0px);
   --top:env(safe-area-inset-top,0px);
 }
-@media (prefers-color-scheme: dark){
-  :root{
-    --bg:#111216; --card:#1b1d22; --card2:#202227; --ink:#f1efea; --ink2:#a8a49d; --ink3:#78746e;
-    --line:#2b2e35; --line2:#23262c; --brand:#ff6040; --brand-d:#ff7a5c; --brand-soft:#2b1a15;
-    --shadow:0 8px 22px rgba(0,0,0,.5);
-  }
-}
 *{box-sizing:border-box}
 [hidden]{display:none !important}
 html,body{margin:0;padding:0}
@@ -225,7 +218,6 @@ ul{margin:0;padding:0;list-style:none}
 .rev-stars{font-size:10.5px;color:var(--gold);letter-spacing:1px;margin-top:5px}
 .rev-stars em{font-style:normal;color:var(--ink3);margin-left:4px;font-size:10.5px;letter-spacing:0;font-weight:700}
 .rev-text{margin-top:7px;font-size:13px;line-height:1.75;color:#2b2c30}
-@media (prefers-color-scheme: dark){ .rev-text{color:#e7e3dc} }
 .rev-text .ln{display:block}
 .rev-text .ln .ch{transition:color .25s,background .25s,font-weight .25s}
 .rev-text.acro .ln .ch{color:#fff;background:linear-gradient(180deg,#ff6a45,#e03714);border-radius:3px;padding:0 2px;font-weight:800;box-shadow:0 2px 8px rgba(255,74,38,.35)}
@@ -819,7 +811,6 @@ input[type=range].zoom::-moz-range-thumb{width:16px;height:16px;border:0;border-
 /* ===== STOCK ===== */
 #stock{background:var(--bg)}
 .stock-sum{margin:4px 16px 10px;padding:16px 16px 14px;border-radius:16px;background:linear-gradient(150deg,#eef4ff,#ffffff);border:1px solid var(--line)}
-@media (prefers-color-scheme: dark){ .stock-sum{background:linear-gradient(150deg,#182131,#1b1d22)} }
 .stock-sum span{display:block;font-size:11px;font-weight:800;color:var(--ink3);letter-spacing:.04em}
 .stock-sum b{display:block;font-family:var(--font-mono);font-size:27px;font-weight:700;margin-top:6px;letter-spacing:-.02em}
 .stock-sum b.down{color:#1d4ed8}
@@ -842,7 +833,6 @@ input[type=range].zoom::-moz-range-thumb{width:16px;height:16px;border:0;border-
 .sd-price span{font-size:13px;font-weight:700;color:var(--ink3);margin-left:3px}
 .sd-chg{margin-top:4px;font-family:var(--font-mono);font-size:12px;font-weight:800;color:#1d4ed8}
 .sd-mine{margin:0 16px 12px;padding:12px 14px;border-radius:14px;border:1px dashed #b9c6e8;background:rgba(29,78,216,.06);font-size:12.5px;line-height:1.65;font-weight:700;color:#1c356e}
-@media (prefers-color-scheme:dark){ .sd-mine{border-color:#33406b;background:rgba(29,78,216,.14);color:#c3d1f5} }
 .sd-ranges{display:flex;gap:6px;margin:0 16px 10px}
 .sd-ranges button{flex:1;padding:8px 0;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink3);font-size:11.5px;font-weight:800;transition:.15s}
 .sd-ranges button.on{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
@@ -973,7 +963,6 @@ input[type=range].zoom::-moz-range-thumb{width:16px;height:16px;border:0;border-
 
 /* ================= BANK ================= */
 #bank{background:#f2f4f8}
-@media (prefers-color-scheme: dark){ #bank{background:#101216} }
 .bank-top{background:linear-gradient(160deg,#2b57c9,#1a3a96);color:#fff;padding:calc(14px + var(--top)) 18px 22px;border-radius:0 0 22px 22px;flex:none}
 .bank-top .brandline{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800}
 .bank-top .brandline .lg{width:20px;height:20px;border-radius:6px;background:rgba(255,255,255,.2);display:grid;place-items:center;font-size:10px}
@@ -1288,7 +1277,6 @@ input[type=range].zoom::-moz-range-thumb{width:16px;height:16px;border:0;border-
 .map-card .clue-list li:first-child{border-top:0}
 .map-card .clue-list i{flex:none;font-style:normal;color:var(--brand-d);font-weight:800}
 .map-card .row.dir span{color:var(--brand-d)}
-@media (prefers-color-scheme:dark){ .map-note-btn{background:rgba(30,33,42,.94)} }
 .ci-warn{margin-top:10px;padding:10px 12px;border-radius:11px;background:rgba(255,74,74,.09);border:1px solid rgba(255,74,74,.28);color:#d92c2c;font-size:11.5px;font-weight:800;text-align:center}
 /* --- 앱 상단 이전 버튼 (아이폰 스타일) --- */
 .app-back{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:transparent;border:0;font-size:25px;line-height:1;color:var(--ink);padding:0 0 3px;font-family:var(--font-body)}
