@@ -1,14 +1,9 @@
 {
   "version": 1,
-  "updated": "2026-12-09T07:10:00Z",
+  "updated": "2026-12-09T07:12:00Z",
   "note": "《오늘도 퇴근》 진엔딩 공용 방명록. Google Forms 응답을 예약 작업이 이 파일로 옮겨 적고 git push 합니다.",
-  "entries": [
-    {
-      "id": "live-check-1",
-      "n": "운영확인",
-      "t": "공용 방명록 표시 확인용 글입니다.",
-      "ts": 1796799577676
-    }
-  ],
-  "deletedIds": []
+  "entries": [],
+  "deletedIds": [
+    "live-check-1"
+  ]
 }
