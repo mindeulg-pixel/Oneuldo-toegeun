@@ -1195,8 +1195,8 @@ body.night #bank{background:#101216}
 .mo-news .bar span{font-size:8px;font-weight:700;letter-spacing:.1em;color:rgba(255,255,255,.72)}
 .mo-news p{padding:10px 12px 11px;font-size:13.5px;line-height:1.55;font-weight:700;color:#f7f9fc;word-break:keep-all}
 .mo-lines{position:absolute;left:16px;right:16px;bottom:calc(13% + var(--safe));z-index:5;height:104px;padding:14px 18px;display:grid;place-items:center;text-align:center;background:rgba(5,7,12,.72);border:1px solid rgba(255,255,255,.12);border-radius:16px;backdrop-filter:blur(6px);box-sizing:border-box}
-.mo-l1,.mo-l2,.mo-l3{grid-area:1/1;width:100%;margin:0;opacity:0;transition:opacity .2s ease;word-break:keep-all;font-family:var(--font-body);font-size:16.5px;line-height:1.65;font-weight:700;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.9)}
-.mo-l1.on,.mo-l2.on,.mo-l3.on{opacity:1;display:block}
+.mo-l1,.mo-l2,.mo-l2b,.mo-l3{grid-area:1/1;width:100%;margin:0;opacity:0;transition:opacity .2s ease;word-break:keep-all;font-family:var(--font-body);font-size:16.5px;line-height:1.65;font-weight:700;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.9)}
+.mo-l1.on,.mo-l2.on,.mo-l2b.on,.mo-l3.on{opacity:1;display:block}
 .mo-phone{position:absolute;left:50%;top:28%;transform:translate(-50%,16px);width:min(72%,262px);z-index:6;border-radius:26px;background:linear-gradient(180deg,#1b1f2b,#0c0f17);border:1px solid rgba(255,255,255,.14);box-shadow:0 30px 60px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.04);padding:0 10px 11px;opacity:0;transition:opacity .5s ease,transform .5s cubic-bezier(.2,.9,.3,1)}
 .mo-phone.on{opacity:1;transform:translate(-50%,0)}
 .mo-phone .notch{width:52px;height:4px;border-radius:3px;background:rgba(255,255,255,.22);margin:8px auto 7px}
@@ -2198,7 +2198,8 @@ body.night #youtube{background:#f6f2ec;color:#18191c}
           <div class="mo-lines">
             <p class="mo-l1" id="moL1">배고픈데 배달이나 시켜먹을까…</p>
             <p class="mo-l3" id="moL3">배고픈데 어제 남은거 데워먹을까…</p>
-            <p class="mo-l2" id="moL2">늦잠 자고 11시에 일어났다. TV를 켠다.</p>
+            <p class="mo-l2" id="moL2">늦잠 자고 11시에 일어났다.</p>
+            <p class="mo-l2b" id="moL2b">TV를 켠다.</p>
           </div>
           <div class="mo-tap" id="moTap">▶ 터치해서 계속</div>
           <button class="mo-restart" id="moRestart">다시 시작</button>
@@ -7069,6 +7070,8 @@ let moTimers = [];
 let moSteps = [], moIdx = -1;
 /* 아침 TV 뉴스 음성이 한 번 끝났는지. 끝난 뒤에는 터치해도 처음부터 다시 틀지 않는다. */
 let moAudDone = false;
+/* TV를 켜는 단계("TV를 켠다.")에 들어섰는지. 이 전에는 뉴스 음성을 틀지 않는다. */
+let moAudOn = false;
 function morningEnding(ordered) {
   save('bad', true);
   save('sawBad', true);
@@ -7077,10 +7080,11 @@ function morningEnding(ordered) {
   moTimers = [];
   moLineWait = false;
   const mt = (fn, ms) => { const id = setTimeout(fn, ms); moTimers.push(id); return id; };
-  moSteps = ordered ? ['l2', 'news', 'phone', 'l3', 'restart'] : ['l2', 'news', 'phone', 'l1', 'restart'];
+  moSteps = ordered ? ['l2', 'l2b', 'news', 'phone', 'l3', 'restart'] : ['l2', 'l2b', 'news', 'phone', 'l1', 'restart'];
   moIdx = -1;
   $('#moL1').classList.remove('on');
   $('#moL2').classList.remove('on');
+  $('#moL2b').classList.remove('on');
   $('#moL3').classList.remove('on');
   $('#moNews').classList.remove('on');
   $('#moPhone').classList.remove('on');
@@ -7103,15 +7107,16 @@ function morningEnding(ordered) {
   go('morning');
   const aud = $('#moAud');
   moAudDone = false;
+  moAudOn = false;
   if (aud) {
     try {
       aud.onended = () => { moAudDone = true; };
       aud.volume = Math.max(0, Math.min(1, 0.9 * gvol));
+      aud.pause();
       aud.currentTime = 0;
-      if (!muted) { const p = aud.play(); if (p && p.catch) p.catch(() => { }); }
     } catch (e) { }
   }
-  /* 화면이 켜지며 TV 뉴스부터. 잠깐 텀을 두고, 기상 대사는 한 글자씩 타자된다. */
+  /* 화면이 켜지며 기상 대사부터. TV는 "TV를 켠다." 단계에서 켜진다. */
   mt(moAdvance, 1200);
 }
 let moLineWait = false, moTypeInt = null;
@@ -7144,6 +7149,21 @@ function moSayLine(id, step) {
   }, 240);
   moTimers.push(tid);
 }
+/* "TV를 켠다." — 이 순간 TV가 켜지며 삐빅 소리와 함께 뉴스 음성이 시작된다. */
+function moStartTv(step) {
+  moAudOn = true;
+  moSayLine('moL2b', step);
+  if (muted) return;
+  try { tone(880, 0.06, 'sine', 0.08); tone(1320, 0.09, 'sine', 0.08, 0.07); } catch (e) { }
+  const aud = $('#moAud');
+  if (!aud) return;
+  aud.volume = Math.max(0, Math.min(1, 0.9 * gvol));
+  const id = setTimeout(() => {
+    if (!moAudOn || muted || moAudDone || !aud.paused) return;
+    try { const p = aud.play(); if (p && p.catch) p.catch(() => { }); } catch (e) { }
+  }, 120);
+  moTimers.push(id);
+}
 function moAdvance() {
   if (moLineWait) return;
   if (moIdx >= moSteps.length) return;
@@ -7168,6 +7188,7 @@ function moAdvance() {
   }
   if (k === 'l3') { moSayLine('moL3', step); return; }
   if (k === 'l2') { moSayLine('moL2', step); return; }
+  if (k === 'l2b') { moStartTv(step); return; }
   if (k === 'restart') {
     $('#moRestart').classList.add('on');
     $('#moTap').classList.remove('on');
@@ -7288,7 +7309,7 @@ function boot() {
   const moBox = $('#morning');
   if (moBox) moBox.addEventListener('click', e => {
     const a = $('#moAud');
-    if (a && !muted && a.paused && !moAudDone && !a.ended) { try { const p = a.play(); if (p && p.catch) p.catch(() => { }); } catch (err) { } }
+    if (a && !muted && moAudOn && a.paused && !moAudDone && !a.ended) { try { const p = a.play(); if (p && p.catch) p.catch(() => { }); } catch (err) { } }
     if (e.target && e.target.closest && e.target.closest('#moRestart')) return;
     moAdvance();
   });
