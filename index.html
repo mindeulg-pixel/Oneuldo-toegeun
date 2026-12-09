@@ -41,6 +41,13 @@
   --safe:env(safe-area-inset-bottom,0px);
   --top:env(safe-area-inset-top,0px);
 }
+/* 야간(폰) 모드 — 잠금화면·폰 홈·폰 안 앱은 기기 설정과 상관없이 항상 어둡게.
+   오프닝(#office)·PC 업무(#pc)는 라이트 그대로 둔다. body.night 는 화면 전환에서 붙는다. */
+body.night{
+  --bg:#111216; --card:#1b1d22; --card2:#202227; --ink:#f1efea; --ink2:#a8a49d; --ink3:#78746e;
+  --line:#2b2e35; --line2:#23262c; --brand:#ff6040; --brand-d:#ff7a5c; --brand-soft:#2b1a15;
+  --shadow:0 8px 22px rgba(0,0,0,.5);
+}
 :root, .of-badge, .of-in, .win, .win-bar, .win-body, .win-foot, .ptask { color-scheme: only light; forced-color-adjust: none; }
 *{box-sizing:border-box}
 [hidden]{display:none !important}
@@ -218,6 +225,7 @@ ul{margin:0;padding:0;list-style:none}
 .rev-stars{font-size:10.5px;color:var(--gold);letter-spacing:1px;margin-top:5px}
 .rev-stars em{font-style:normal;color:var(--ink3);margin-left:4px;font-size:10.5px;letter-spacing:0;font-weight:700}
 .rev-text{margin-top:7px;font-size:13px;line-height:1.75;color:#2b2c30}
+body.night .rev-text{color:#e7e3dc}
 .rev-text .ln{display:block}
 .rev-text .ln .ch{transition:color .25s,background .25s,font-weight .25s}
 .rev-text.acro .ln .ch{color:#fff;background:linear-gradient(180deg,#ff6a45,#e03714);border-radius:3px;padding:0 2px;font-weight:800;box-shadow:0 2px 8px rgba(255,74,38,.35)}
@@ -811,6 +819,9 @@ input[type=range].zoom::-moz-range-thumb{width:16px;height:16px;border:0;border-
 /* ===== STOCK ===== */
 #stock{background:var(--bg)}
 .stock-sum{margin:4px 16px 10px;padding:16px 16px 14px;border-radius:16px;background:linear-gradient(150deg,#eef4ff,#ffffff);border:1px solid var(--line)}
+body.night .stock-sum{background:linear-gradient(150deg,#182131,#1b1d22)}
+/* 지도 화면만 야간 변수를 쓰지 않는다 — 원래의 밝은 지도 색 그대로 */
+body.night #map{color:#18191c; --bg:#f6f2ec; --card:#ffffff; --card2:#fffdfb; --ink:#18191c; --ink2:#6b6a68; --ink3:#a6a29b; --line:#ece7df; --line2:#f4f0e9}
 .stock-sum span{display:block;font-size:11px;font-weight:800;color:var(--ink3);letter-spacing:.04em}
 .stock-sum b{display:block;font-family:var(--font-mono);font-size:27px;font-weight:700;margin-top:6px;letter-spacing:-.02em}
 .stock-sum b.down{color:#1d4ed8}
@@ -833,6 +844,7 @@ input[type=range].zoom::-moz-range-thumb{width:16px;height:16px;border:0;border-
 .sd-price span{font-size:13px;font-weight:700;color:var(--ink3);margin-left:3px}
 .sd-chg{margin-top:4px;font-family:var(--font-mono);font-size:12px;font-weight:800;color:#1d4ed8}
 .sd-mine{margin:0 16px 12px;padding:12px 14px;border-radius:14px;border:1px dashed #b9c6e8;background:rgba(29,78,216,.06);font-size:12.5px;line-height:1.65;font-weight:700;color:#1c356e}
+body.night .sd-mine{border-color:#33406b;background:rgba(29,78,216,.14);color:#c3d1f5}
 .sd-ranges{display:flex;gap:6px;margin:0 16px 10px}
 .sd-ranges button{flex:1;padding:8px 0;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink3);font-size:11.5px;font-weight:800;transition:.15s}
 .sd-ranges button.on{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
@@ -963,6 +975,7 @@ input[type=range].zoom::-moz-range-thumb{width:16px;height:16px;border:0;border-
 
 /* ================= BANK ================= */
 #bank{background:#f2f4f8}
+body.night #bank{background:#101216}
 .bank-top{background:linear-gradient(160deg,#2b57c9,#1a3a96);color:#fff;padding:calc(14px + var(--top)) 18px 22px;border-radius:0 0 22px 22px;flex:none}
 .bank-top .brandline{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800}
 .bank-top .brandline .lg{width:20px;height:20px;border-radius:6px;background:rgba(255,255,255,.2);display:grid;place-items:center;font-size:10px}
@@ -1264,6 +1277,9 @@ input[type=range].zoom::-moz-range-thumb{width:16px;height:16px;border:0;border-
 .map-canvas .rd{fill:#fbfbf7}
 .map-canvas .rdl{fill:#8a8f84;font-size:8px;font-weight:700;letter-spacing:-.2px}
 .map-canvas .bl{fill:#5b6057;font-size:7.5px;font-weight:700;text-anchor:middle;pointer-events:none}
+/* 지도 단서(반지하·방면·철문·떼롯빌딩 마커)는 리뷰 세로드립을 확인하기 전에는 숨긴다 */
+#map .mclue{display:none}
+#map.clues .mclue{display:inline}
 .map-card{position:absolute;left:12px;right:12px;bottom:calc(14px + var(--safe));background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 44px rgba(0,0,0,.22);padding:14px 16px 15px;animation:mapCard .22s ease both}
 @keyframes mapCard{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 .map-card h3{font-size:14.5px;font-weight:800;letter-spacing:-.3px}
@@ -1271,6 +1287,7 @@ input[type=range].zoom::-moz-range-thumb{width:16px;height:16px;border:0;border-
 .map-card .row b{color:var(--ink);font-weight:800}
 .map-card .close{position:absolute;right:10px;top:9px;background:none;border:0;font-size:15px;color:var(--ink3);font-weight:800}
 .map-note-btn{position:absolute;right:12px;top:12px;z-index:4;font-size:11.5px;font-weight:800;color:var(--ink);background:rgba(255,255,255,.94);border:1px solid var(--line);border-radius:20px;padding:8px 12px;box-shadow:0 8px 20px rgba(0,0,0,.14)}
+body.night .map-note-btn{background:rgba(30,33,42,.94)}
 .map-note-btn:active{transform:scale(.96)}
 .map-card .clue-list{margin:8px 0 0;padding:0;list-style:none;max-height:230px;overflow-y:auto}
 .map-card .clue-list li{display:flex;gap:7px;font-size:11.5px;line-height:1.65;color:var(--ink2);font-weight:700;padding:7px 0;border-top:1px solid var(--line2);word-break:keep-all}
@@ -1358,6 +1375,7 @@ input[type=range].zoom::-moz-range-thumb{width:16px;height:16px;border:0;border-
 </style>
 </head>
 <body>
+<script>/* 폰 단계로 이어서 시작할 때 첫 프레임부터 야간 모드로 그린다(깜빡임 방지). */try{var bmst=localStorage.getItem('bm.stage')||'office';if(bmst!=='office'&&bmst!=='pc')document.body.classList.add('night');}catch(e){}</script>
 <div class="wrap">
   <aside class="side" aria-hidden="true">
     <div class="logo"><div class="dot">🍗</div><b>꿀맛배달</b></div>
@@ -3225,10 +3243,17 @@ const TABS = ['home', 'search', 'orders', 'wish', 'my'];
 const WALL_SCREENS = ['phoneHome', 'lock'];
 const DARK_SCREENS = ['phoneHome', 'lock', 'insta', 'youtube', 'track', 'eat'];
 const NO_NAV = ['office', 'pc', 'track', 'eat', 'news', 'morning'];
+/* 폰 구간(잠금화면·홈·폰 안 앱)은 기기 색 설정과 상관없이 항상 야간. 오프닝·PC·아침 화면만 라이트. */
+function setNight(on) {
+  const b = document.body;
+  if (!b) return;
+  b.classList.toggle('night', !!on);
+}
 
 function go(id) {
   const mo = $('#mono');
   if (mo) mo.classList.remove('on');
+  setNight(!(id === 'office' || id === 'pc' || id === 'news' || id === 'morning'));
   $$('.screen').forEach(el => el.classList.toggle('on', el.id === id));
   const isTab = TABS.indexOf(id) >= 0;
   $('#tabbar').hidden = !isTab;
@@ -4235,6 +4260,7 @@ function markSeenReview() {
   if (S.p1) return;
   setStamp('p1', clock);
   save('p1', true);
+  syncMapClues();
   updateBadges();
 }
 
@@ -5726,6 +5752,14 @@ const MAP_NOTES = [
   '45번길 12 1층은 편의점, 2층은 족발집. 건물 뒤편에 반지하로 내려가는 철문이 있다.'
 ];
 let mapBooted = false;
+/* 지도 단서(반지하·방면·철문·떼롯빌딩 마커·단서 노트)는 리뷰 세로드립(S.p1)을 확인한 뒤에만 보인다. */
+function syncMapClues() {
+  const m = $('#map');
+  if (m) m.classList.toggle('clues', !!S.p1);
+  const nb = $('#mapNoteBtn');
+  if (nb) nb.hidden = !S.p1;
+  if (!S.p1) { const c = $('#mapCard'); if (c) c.hidden = true; }
+}
 function showMapNotes() {
   const c = $('#mapCard');
   if (!c) return;
@@ -5737,6 +5771,7 @@ function showMapNotes() {
   $('#mapCardClose').addEventListener('click', () => { sfx.tap(); c.hidden = true; });
 }
 function renderMap() {
+  syncMapClues();
   const box = $('#mapCanvas');
   if (!box || box.dataset.ready) return;
   box.dataset.ready = '1';
@@ -5768,50 +5803,52 @@ function renderMap() {
     <rect x="140" y="120" width="92" height="72" rx="6" fill="#d6e4cb" stroke="#c6d8b9" stroke-width="1.4"/>
     <text class="bl" x="186" y="160">장석근린공원</text>
   </g>
-  <!-- 떼롯빌딩 — 사진 속 창밖에 보이는 기준 건물 -->
+  <!-- 떼롯빌딩 — 사진 속 창밖에 보이는 기준 건물 (단서: 리뷰 세로드립 확인 후 표시) -->
   <g>
     <rect class="blk" data-bid="tower" x="246" y="118" width="100" height="82" rx="6" fill="#dde3d9"/>
-    <g pointer-events="none" transform="translate(296 172)">
+    <g class="mclue" pointer-events="none" transform="translate(296 172)">
       <path d="M0 -46 L7 -20 L4 0 L-4 0 L-7 -20 Z" fill="#8b97a8" stroke="#5d6879" stroke-width="1.3"/>
       <path d="M-15 -32 L-8 -24 M15 -32 L8 -24 M-13 -20 L-7 -14 M13 -20 L7 -14" stroke="#cbd4e0" stroke-width="1.1" fill="none"/>
       <circle cx="0" cy="-15" r="1.8" fill="#ff6a55"/>
     </g>
-    <text class="bl" x="296" y="186" style="font-size:7.6px">떼롯빌딩</text>
-    <text class="bl" x="296" y="195" style="font-size:5.6px;opacity:.68">지상 24층 · 장석로 88</text>
+    <text class="bl mclue" x="296" y="186" style="font-size:7.6px">떼롯빌딩</text>
+    <text class="bl mclue" x="296" y="195" style="font-size:5.6px;opacity:.68">지상 24층 · 장석로 88</text>
   </g>
   <!-- 골목 빌라 구역 -->
   <g>
     <rect class="blk" data-bid="b39" x="12" y="246" width="58" height="86" rx="5"/>
     <text class="bl" x="41" y="272" style="font-size:6.6px">39번길 6</text>
-    <text class="bl" x="41" y="281" style="font-size:5.6px;opacity:.7">단독주택</text>
+    <text class="bl mclue" x="41" y="281" style="font-size:5.6px;opacity:.7">단독주택</text>
 
     <rect class="blk" data-bid="b3" x="104" y="242" width="72" height="40" rx="5"/>
     <text class="bl" x="140" y="260">45번길 3</text>
-    <text class="bl" x="140" y="269" style="font-size:5.6px;opacity:.7">1층 김밥집</text>
+    <text class="bl mclue" x="140" y="269" style="font-size:5.6px;opacity:.7">1층 김밥집</text>
 
     <rect class="blk" data-bid="b8" x="104" y="286" width="72" height="44" rx="5"/>
     <text class="bl" x="140" y="304">45번길 8</text>
-    <text class="bl" x="140" y="313" style="font-size:5.4px;opacity:.7">반지하 · 서향 창</text>
+    <text class="bl mclue" x="140" y="313" style="font-size:5.4px;opacity:.7">반지하 · 서향 창</text>
 
     <rect class="blk" data-bid="b41" x="104" y="334" width="72" height="38" rx="5"/>
     <text class="bl" x="140" y="352">장석로 41</text>
-    <text class="bl" x="140" y="361" style="font-size:5.4px;opacity:.7">지하 주차장</text>
+    <text class="bl mclue" x="140" y="361" style="font-size:5.4px;opacity:.7">지하 주차장</text>
 
     <rect class="blk" data-bid="b12" x="220" y="242" width="86" height="52" rx="5"/>
     <text class="bl" x="263" y="260">45번길 12</text>
     <text class="bl" x="263" y="269" style="font-size:5.6px;opacity:.7">4층 다세대</text>
-    <text class="bl" x="263" y="281" style="font-size:5.3px;opacity:.62">뒤편 반지하 철문</text>
+    <text class="bl mclue" x="263" y="281" style="font-size:5.3px;opacity:.62">뒤편 반지하 철문</text>
     <rect class="blk" data-bid="b10" x="220" y="298" width="86" height="36" rx="5"/>
     <text class="bl" x="263" y="314">45번길 10</text>
-    <text class="bl" x="263" y="323" style="font-size:5.4px;opacity:.7">1층 카페</text>
+    <text class="bl mclue" x="263" y="323" style="font-size:5.4px;opacity:.7">1층 카페</text>
 
     <rect class="blk" data-bid="b15" x="220" y="338" width="86" height="36" rx="5"/>
     <text class="bl" x="263" y="354">45번길 15</text>
-    <text class="bl" x="263" y="363" style="font-size:5.4px;opacity:.7">반지하 없음</text>
+    <text class="bl mclue" x="263" y="363" style="font-size:5.4px;opacity:.7">반지하 없음</text>
 
-    <path d="M306 266 H330" stroke="#c3c9b8" stroke-width="6" stroke-linecap="round"/>
-    <path d="M320 259 L331 266 L320 273" fill="none" stroke="#8d937f" stroke-width="1.3"/>
-    <text x="334" y="263" style="font-size:5.2px;fill:#8d937f;font-weight:700">뒷골목</text>
+    <g class="mclue">
+      <path d="M306 266 H330" stroke="#c3c9b8" stroke-width="6" stroke-linecap="round"/>
+      <path d="M320 259 L331 266 L320 273" fill="none" stroke="#8d937f" stroke-width="1.3"/>
+      <text x="334" y="263" style="font-size:5.2px;fill:#8d937f;font-weight:700">뒷골목</text>
+    </g>
   </g>
   <text class="rdl" x="12" y="252" style="font-size:7px;opacity:.7">성서구 장석동</text>
 </svg>`;
@@ -5825,6 +5862,15 @@ function showMapSpot(id) {
   const c = $('#mapCard');
   if (!c) return;
   c.hidden = false;
+  if (!S.p1) {
+    /* 세로드립 전에는 주소만 보여 준다(규모·용도·반지하 설명은 단서). */
+    c.innerHTML = `<button class="close" id="mapCardClose" aria-label="닫기">✕</button>
+      <h3>${s.name}</h3>
+      <div class="row"><span>주소</span><b style="text-align:right">${s.addr}</b></div>
+      <p class="mini-note" style="margin-top:9px;line-height:1.65">지도에 저장된 장소입니다.</p>`;
+    $('#mapCardClose').addEventListener('click', () => { sfx.tap(); c.hidden = true; });
+    return;
+  }
   c.innerHTML = `<button class="close" id="mapCardClose" aria-label="닫기">✕</button>
     <h3>${s.name}</h3>
     ${s.dir ? `<div class="row dir"><span>떼롯빌딩 기준</span><b>${s.dir}</b></div>` : ''}
