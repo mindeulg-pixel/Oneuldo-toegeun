@@ -1381,7 +1381,7 @@ body.night #insta,
 body.night #youtube,
 body.night #stock,
 body.night #stockDetail,
-body.night #home,body.night #search,body.night #orders,body.night #wish,body.night #my,body.night #store,
+body.night #home,body.night #search,body.night #orders,body.night #wish,body.night #my,body.night #store,body.night #track,
 body.night #orderAsk,body.night #cartConfirm,body.night #cart,body.night #profile,
 body.night #igPost{
   color-scheme:light;
@@ -1390,7 +1390,14 @@ body.night #igPost{
   --shadow:0 8px 22px rgba(30,24,18,.09);
   color:#18191c;
 }
-body.night #home,body.night #search,body.night #orders,body.night #wish,body.night #my,body.night #store{background:var(--bg)}
+body.night #home,body.night #search,body.night #orders,body.night #wish,body.night #my,body.night #store,body.night #track{background:var(--bg)}
+body.night #track{background:linear-gradient(175deg,#fbf6f0,#f6f2ec);color:#18191c}
+body.night #track .track-head .st{color:#c2410c}
+body.night #track .track-head p{color:#6b6a68}
+body.night #track .track-map{border-color:#ece7df;background:#efeae2}
+body.night #track .step .d{border-color:#c8c0b4}
+body.night #track .step .ln{background:#e6dfd4}
+body.night #track .step .tx small{color:#7a756d}
 
 /* ---- 주식: 야간 전용 판(총평가손익·내 평단 메모)을 원래 라이트 색으로 ---- */
 body.night #stock .stock-sum{background:linear-gradient(150deg,#eef4ff,#ffffff)}
@@ -6488,14 +6495,14 @@ function startTracking() {
 }
 function trackMapSVG() {
   return `<svg viewBox="0 0 360 200" xmlns="http://www.w3.org/2000/svg">
-    <rect width="360" height="200" fill="#0f1520"/>
-    <g stroke="#1c2634" stroke-width="1"><path d="M0 40h360M0 90h360M0 140h360M60 0v200M140 0v200M220 0v200M300 0v200"/></g>
-    <path d="M40 160 L110 160 L110 96 L230 96 L230 56 L320 56" fill="none" stroke="#2b3a52" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect width="360" height="200" fill="#efeae2"/>
+    <g stroke="#e0d8cc" stroke-width="1"><path d="M0 40h360M0 90h360M0 140h360M60 0v200M140 0v200M220 0v200M300 0v200"/></g>
+    <path d="M40 160 L110 160 L110 96 L230 96 L230 56 L320 56" fill="none" stroke="#d6ccbe" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
     <path d="M40 160 L110 160 L110 96 L230 96 L230 56 L320 56" fill="none" stroke="#ff5a38" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="10 8"/>
     <circle cx="40" cy="160" r="9" fill="#ff5a38"/><circle cx="40" cy="160" r="16" fill="#ff5a38" opacity=".2"/>
     <circle cx="320" cy="56" r="8" fill="#22c55e"/>
-    <text x="40" y="188" fill="#8f97a8" font-size="9" font-family="Pretendard" text-anchor="middle">가게</text>
-    <text x="320" y="40" fill="#8f97a8" font-size="9" font-family="Pretendard" text-anchor="middle">우리집</text>
+    <text x="40" y="188" fill="#6b6a68" font-size="9" font-family="Pretendard" text-anchor="middle">가게</text>
+    <text x="320" y="40" fill="#6b6a68" font-size="9" font-family="Pretendard" text-anchor="middle">우리집</text>
   </svg>`;
 }
 
