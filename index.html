@@ -3308,8 +3308,8 @@ function reviewSummaryHTML(s) {
 
 const PROFILE_REVIEWS = [
   { id: 'r1', store: '미소김밥 야식점', addr: '서울특별시 성서구 장석동 장석로 45번길 3 1층', when: '10월 11일', stars: 5, text: '가게가 장석로 45번길 초입이라 회사 끝나고 자주 들러요. 사장님이 반찬을 많이 주셔서 좋아요.' },
-  { id: 'r2', store: 'GS25 장석로점', addr: '서울특별시 성서구 장석동 장석로 45번길 12 1층', when: '10월 14일', stars: 3, text: '새벽 두 시에 내려갔는데 문이 닫혀 있었어요. 알고 보니 45번길 12 건물 1층이라 그 시간엔 안 한대요.' },
-  { id: 'r3', store: '왕족발보쌈 장석동점', addr: '서울특별시 성서구 장석동 장석로 45번길 12 2층', when: '10월 16일', stars: 4, text: '주차하러 골목에 들어갔는데 치킨집 뒤편으로 반지하로 내려가는 계단이 있어요. 어두워서 안 내려갔지만요.' }
+  { id: 'r2', store: 'GS25 장석로점', addr: '서울특별시 성서구 장석동 장석로 45번길 12 1층', when: '10월 14일', stars: 3, text: '45번길 12 건물 1층에 있어서 그런지 바로 뒤편 반지하까지도 10분 만에 배달 왔어요. 야식 살 때 자주 시켜요.' },
+  { id: 'r3', store: '왕족발보쌈 장석동점', addr: '서울특별시 성서구 장석동 장석로 45번길 12 2층', when: '10월 16일', stars: 4, text: '뒤편으로 반지하로 내려가는 계단이 있어요. 배달원분이 찾기 힘드셨을텐데 빠르게 배달해주셨습니다' }
 ];
 
 /* ============ toast / layers ============ */
@@ -3984,7 +3984,7 @@ function runTransit() {  const tr = document.createElement('div');
     }, 38);
   };
 
-  /* 침대맡에서 폰이 울린다 — 눕자마자, 알림음과 함께 한 줄만. */
+  /* 침대머리맡에서 폰이 울린다 — 눕자마자, 알림음과 함께 한 줄만. */
   const ringPhone = (instant) => {
     urgent = true;
     const nx = $('#bedNext');
@@ -3993,7 +3993,7 @@ function runTransit() {  const tr = document.createElement('div');
     haptic(90);
     const show = () => {
       const cap = $('#bedCap');
-      if (cap) { cap.textContent = '침대맡에서 폰이 울린다'; cap.classList.add('on'); }
+      if (cap) { cap.textContent = '침대머리맡에서 폰이 울린다'; cap.classList.add('on'); }
       const n = $('#bedNext');
       if (n) n.classList.add('on');
       setTimeout(() => { if (urgent && !leaving) { sfx.notify(); haptic(70); } }, 2600);
@@ -4003,7 +4003,7 @@ function runTransit() {  const tr = document.createElement('div');
       bedTyping = false;
       show();
     } else {
-      typeBedText('침대맡에서 폰이 울린다', show);
+      typeBedText('침대머리맡에서 폰이 울린다', show);
     }
   };
 
@@ -4053,7 +4053,7 @@ function runTransit() {  const tr = document.createElement('div');
       if (bedTypeInt) { clearInterval(bedTypeInt); bedTypeInt = null; }
       bedTyping = false;
       const cap = $('#bedCap');
-      if (cap) cap.textContent = '침대맡에서 폰이 울린다';
+      if (cap) cap.textContent = '침대머리맡에서 폰이 울린다';
       const nx = $('#bedNext');
       if (nx) nx.classList.add('on');
       return;
@@ -4439,6 +4439,14 @@ $('#viewerClose').addEventListener('click', () => { sfx.tap(); closeLayer('viewe
 
 /* ============ profile sheet ============ */
 function openProfile() {
+  /* 프로필을 열어보기만 해도 다른 리뷰 세 개가 같은 건물을 가리키는 걸 확인한 것으로 친다(따로 터치 불필요) */
+  ['r1', 'r2', 'r3'].forEach(k => setRead(k));
+  if (!S.p3) {
+    if (toMin(clock) < toMin('20:52')) timeFlow('20:52');
+    setStamp('p3', clock);
+    save('p3', true);
+    updateBadges();
+  }
   const readN = ['r1', 'r2', 'r3'].filter(k => S.read[k]).length;
   $('#profileBody').innerHTML =
     `<div class="pr-head">
@@ -4568,6 +4576,12 @@ function placeCall() {
   if (shopByNum) { startShopCall(shopByNum); return; }
   if (SPECIAL[dialed]) { startSpecialCall(dialed); return; }
   if (SPECIAL[norm]) { startSpecialCall(norm); return; }
+  const agency = AGENCY_NUM[norm];
+  if (agency) {
+    if (agency.police) startPoliceStation(norm, agency.police);
+    else startSpecialCall(agency.key, { name: agency.name, num: norm });
+    return;
+  }
   sfx.bye();
   toast('지금 거신 번호는 없는 번호입니다');
   RECENT.unshift({ name: '없는 번호', num: dialed, time: clock });
@@ -4581,9 +4595,13 @@ function renderRecent() {
     ? RECENT.map(r => `<button class="r" data-call="${r.num}"><span class="ic">📞</span>${r.name}<span>${r.time}</span></button>`).join('')
     : '<div class="mini-note" style="padding:8px 0">최근 통화 기록이 없습니다.</div>';
   $$('#recentList [data-call]').forEach(b => b.addEventListener('click', () => {
-    const shopRec = findStoreByNumber(b.dataset.call);
-    if (b.dataset.call === '112') startPolice();
-    else if (SPECIAL[b.dataset.call]) startSpecialCall(b.dataset.call);
+    const recNum = b.dataset.call;
+    const shopRec = findStoreByNumber(recNum);
+    const agency = AGENCY_NUM[recNum];
+    if (recNum === '112') startPolice();
+    else if (agency && agency.police) startPoliceStation(recNum, agency.police);
+    else if (agency) startSpecialCall(agency.key, { name: agency.name, num: recNum });
+    else if (SPECIAL[recNum]) startSpecialCall(recNum);
     else if (shopRec) startShopCall(shopRec);
     else startShopCall();
   }));
@@ -4623,6 +4641,18 @@ const SPECIAL = {
           { t: '네, 연결해 주세요', r: '잠시만 기다려 주세요… (삐–) 지금은 통화가 폭주해 연결되지 않습니다.' }
         ] },
       { t: '경찰서 번호', r: '장석지구대 02-843-0112, 성서경찰서 02-843-0100입니다. 급하면 112로 바로 걸어 주세요.',
+        choices: [
+          { t: '감사합니다', r: '천만에요. 114 번호안내였습니다.' }
+        ] },
+      { t: '소방서 번호', r: '장석소방서 02-843-0119입니다. 화재나 구급 상황이면 119로 바로 걸어 주세요.',
+        choices: [
+          { t: '감사합니다', r: '천만에요. 114 번호안내였습니다.' }
+        ] },
+      { t: '구청 번호', r: '성서구청 02-869-5114입니다. 생활 민원은 120 다산콜센터에서도 안내받으실 수 있습니다.',
+        choices: [
+          { t: '감사합니다', r: '천만에요. 114 번호안내였습니다.' }
+        ] },
+      { t: '배달앱 고객센터 번호', r: '꿀맛배달 고객센터 1588-0000입니다.',
         choices: [
           { t: '감사합니다', r: '천만에요. 114 번호안내였습니다.' }
         ] },
@@ -4730,13 +4760,20 @@ const SPECIAL = {
 };
 SPECIAL['1588-0000'] = SPECIAL['15880000'];
 SPECIAL['010-8975-5303'] = SPECIAL['01089755303'];
+/* 114가 안내하는 기관 번호 → 그 기관 통화로 연결 (경찰서는 112와 같은 흐름) */
+const AGENCY_NUM = {
+  '028430112': { police: '장석지구대' },
+  '028430100': { police: '성서경찰서' },
+  '028430119': { key: '119', name: '장석소방서' },
+  '028695114': { key: '120', name: '성서구청' }
+};
 function setCallHeader(name, icon) {
   const n = $('.call-name'), a = $('.call-avatar');
   if (n) n.textContent = name;
   if (a) a.textContent = icon;
 }
 function resetDial() { dialed = ''; updateDial(); }
-function startSpecialCall(num) {
+function startSpecialCall(num, alias) {
   const info = SPECIAL[num];
   if (!info) return;
   resetDial();
@@ -4745,7 +4782,7 @@ function startSpecialCall(num) {
   body.innerHTML = ''; choice.innerHTML = '';
   $('#callState').textContent = '연결 중…';
   $('#callTimer').textContent = '00:00';
-  setCallHeader(info.name, info.icon);
+  setCallHeader(alias ? alias.name : info.name, info.icon);
   openLayer('call');
   sfx.dial();
   let sec = 0;
@@ -4798,7 +4835,7 @@ function startSpecialCall(num) {
     clearInterval(callInt);
     sfx.bye();
     closeLayer('call');
-    RECENT.unshift({ name: info.name, num: num, time: clock });
+    RECENT.unshift({ name: alias ? alias.name : info.name, num: alias ? alias.num : num, time: clock });
     renderRecent();
   };
 }
@@ -4923,8 +4960,13 @@ function noteBubble(where, text) {
 function clearPoliceTimers() { policeTimers.forEach(clearTimeout); policeTimers = []; }
 function plater(fn, ms) { const t = setTimeout(fn, ms); policeTimers.push(t); return t; }
 
+let policeVia = null;   /* 114 안내 번호로 걸었을 때는 그 기관 이름으로 남긴다 */
+function startPoliceStation(num, name) {
+  policeVia = { num: num, name: name };
+  startPolice();
+}
 function startPolice() {
-  if (S.ended) return;
+  if (S.ended) { policeVia = null; return; }
   resetDial();
   /* 글자 단서(리뷰 세로드립)를 발견하기 전에는 신고 내용이 없다. */
   if (!S.p1) { runPoliceEarly(); return; }
@@ -4956,12 +4998,13 @@ function openPoliceLayers() {
   $('#recText').textContent = '녹음 중';
   openLayer('police');
   sfx.dial();
-  noteBubble($('#policeBody'), '112 신고센터에 연결되었습니다');
+  noteBubble($('#policeBody'), policeVia ? policeVia.name + ' · 112 신고센터 연결' : '112 신고센터에 연결되었습니다');
 }
 function closePolice() {
   clearPoliceTimers();
   closeLayer('police');
-  RECENT.unshift({ name: '112 신고센터', num: '112', time: clock });
+  RECENT.unshift(policeVia ? { name: policeVia.name, num: policeVia.num, time: clock } : { name: '112 신고센터', num: '112', time: clock });
+  policeVia = null;
   renderRecent();
 }
 function runPoliceFail() {
@@ -6648,7 +6691,7 @@ const OF_STEPS = [
   { k: 'me1', t: 'say', who: '{n}', role: '영업1팀 · 주임', text: '아 네 가능합니다', thought: '금요일인데 칼퇴는 글렀네… (한숨)' },
   { k: 'nar1', t: 'nar', text: '나는 대한민국 사는 평범한 시민' },
   { k: 'nar2', t: 'nar', text: '서울에 취업해서 상경해 자취한지도 5년차' },
-  { k: 'nar3', t: 'nar', text: '오늘도 열심히 일하는중' },
+  { k: 'nar3', t: 'nar', text: '오늘도 열심히 일하는 중' },
   { k: 'lapse', t: 'lapse' },
   { k: 'bye', t: 'bye' },
   { k: 'end', t: 'end' }
