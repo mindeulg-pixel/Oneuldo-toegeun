@@ -287,6 +287,7 @@ body.night .rev-text{color:#e7e3dc}
 .stage{flex:1;min-height:0;display:grid;place-items:center;overflow:hidden;touch-action:none;background:radial-gradient(circle at 50% 45%, #12141b, #05060a 70%)}
 .photo{position:relative;width:100%;aspect-ratio:3/4;max-height:100%;transform-origin:center center;will-change:transform;box-shadow:0 24px 60px rgba(0,0,0,.6)}
 .photo svg,.photo img{width:100%;height:100%;object-fit:cover;display:block;filter:blur(4.2px) brightness(.78) saturate(.9);transition:filter .25s}
+.photo img{-webkit-user-drag:none;user-select:none;-webkit-user-select:none}
 .photo.sharp svg,.photo.sharp img{filter:none}
 .rev-photo button img{width:100%;height:100%;object-fit:cover;display:block}
 .hotspot{position:absolute;left:47%;top:2%;width:29%;height:40%;border-radius:10px;border:2px dashed rgba(255,90,60,0);opacity:0;transition:opacity .3s;pointer-events:none}
@@ -2245,10 +2246,9 @@ body.night #youtube{background:#f6f2ec;color:#18191c}
       </div>
       <div class="stage" id="stage"><div class="photo" id="photo"></div></div>
       <div class="viewer-ui">
-        <div class="viewhint" id="viewhint">두 손가락으로 벌리거나 아래 버튼으로 확대해 보세요</div>
+        <div class="viewhint" id="viewhint">아래 버튼으로 확대해 보세요</div>
         <div class="zoombar">
           <button class="zbtn" data-z="1">1×</button><button class="zbtn" data-z="2">2×</button><button class="zbtn" data-z="3">3×</button>
-          <input type="range" class="zoom" id="zoomRange" min="1" max="3" step="0.05" value="1" aria-label="확대 배율" />
         </div>
       </div>
     </div>
@@ -4383,7 +4383,7 @@ $('#cpOk').addEventListener('click', () => {
 });
 
 /* ============ photo viewer ============ */
-let zoom = 1, panX = 0, panY = 0;
+let zoom = 1, zoomOrigin = 'center center';
 function openViewer(opts) {
   const o = opts || {};
   const ph = $('#photo');
@@ -4394,7 +4394,7 @@ function openViewer(opts) {
   ph.dataset.clue = o.clue ? '1' : '';
   const hs = $('#hotspot');
   if (hs) hs.addEventListener('click', grabPhotoClue);
-  zoom = 1; panX = 0; panY = 0;
+  zoom = 1; zoomOrigin = 'center center';
   openLayer('viewer');
   applyZoom(1, false);
 }
@@ -4403,12 +4403,9 @@ function applyZoom(z, animate) {
   const ph = $('#photo');
   const s = $('#stage');
   if (!ph || !s) return;
-  const maxX = (ph.offsetWidth * (zoom - 1)) / 2;
-  const maxY = (ph.offsetHeight * (zoom - 1)) / 2;
-  panX = clamp(panX, -maxX, maxX);
-  panY = clamp(panY, -maxY, maxY);
   ph.style.transition = animate === false ? 'none' : 'transform .18s ease-out';
-  ph.style.transform = 'translate(' + panX + 'px,' + panY + 'px) scale(' + zoom + ')';
+  ph.style.transformOrigin = zoomOrigin;
+  ph.style.transform = 'scale(' + zoom + ')';
   const sharp = zoom >= 2.35;
   ph.classList.toggle('sharp', sharp);
   const blur = sharp ? 0 : Math.max(0, (3.1 - zoom) * 2.0);
@@ -4419,45 +4416,10 @@ function applyZoom(z, animate) {
     hs.style.borderWidth = (2 / zoom) + 'px';
     hs.style.borderRadius = (10 / zoom) + 'px';
   }
-  $('#zoomRange').value = zoom;
   $$('.zbtn').forEach(b => b.classList.toggle('on', Math.abs(parseFloat(b.dataset.z) - zoom) < 0.05));
   $('#viewhint').textContent = sharp
     ? (S.p2 ? '창밖 풍경이 보인다' : '뭔가 보인다. 표시된 부분을 눌러 보세요')
-    : '두 손가락으로 벌리거나 아래 버튼으로 확대해 보세요';
-}
-function bindZoomGestures() {
-  const stage = $('#stage');
-  let dragging = false, sx = 0, sy = 0, startPanX = 0, startPanY = 0;
-  let pinchDist = 0, pinchZoom = 1;
-  const pts = new Map();
-  const dist = () => {
-    const a = Array.from(pts.values());
-    return Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y);
-  };
-  stage.addEventListener('pointerdown', e => {
-    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (pts.size === 2) { pinchDist = dist(); pinchZoom = zoom; return; }
-    dragging = true; sx = e.clientX; sy = e.clientY; startPanX = panX; startPanY = panY;
-  });
-  stage.addEventListener('pointermove', e => {
-    if (pts.has(e.pointerId)) pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (pts.size === 2 && pinchDist > 0) {
-      applyZoom(pinchZoom * (dist() / pinchDist));
-      return;
-    }
-    if (!dragging || zoom <= 1) return;
-    panX = startPanX + (e.clientX - sx);
-    panY = startPanY + (e.clientY - sy);
-    applyZoom(zoom, false);
-  });
-  const end = e => {
-    pts.delete(e.pointerId);
-    if (pts.size < 2) pinchDist = 0;
-    if (pts.size === 0) dragging = false;
-  };
-  stage.addEventListener('pointerup', end);
-  stage.addEventListener('pointercancel', end);
-  stage.addEventListener('pointerleave', end);
+    : '아래 버튼으로 확대해 보세요';
 }
 function grabPhotoClue() {
   if (S.p2) return;
@@ -4466,20 +4428,13 @@ function grabPhotoClue() {
   save('p2', true);
   updateBadges();
 }
-function focusDoor(z) {
-  const ph = $('#photo');
-  if (!ph) return;
-  panX = -(0.61 - 0.5) * ph.offsetWidth * z;
-  panY = -(0.22 - 0.5) * ph.offsetHeight * z;
-}
 $$('.zbtn').forEach(b => b.addEventListener('click', () => {
   const z = parseFloat(b.dataset.z);
   sfx.tap();
-  if (z >= 2.35 && !S.p2) focusDoor(z);
+  zoomOrigin = z >= 2.35 && !S.p2 ? '61% 22%' : 'center center';
   applyZoom(z);
   if (z >= 2.35) timeFlow('20:33');
 }));
-$('#zoomRange').addEventListener('input', e => applyZoom(parseFloat(e.target.value)));
 $('#viewerClose').addEventListener('click', () => { sfx.tap(); closeLayer('viewer'); renderReviewPane(); });
 
 /* ============ profile sheet ============ */
@@ -4599,11 +4554,20 @@ function updateDial() {
   $('#dialNum').innerHTML = dialed || '&nbsp;';
   $('#dialSub').textContent = dialed === '112' ? '긴급신고' : dialed.replace(/^(\d{3})(\d{3,4})(\d{4})$/, '$1-$2-$3');
 }
+function findStoreByNumber(num) {
+  const n = String(num || '').replace(/[^0-9]/g, '');
+  if (!n) return null;
+  return STORES.find(s => s.phone && s.phone.replace(/[^0-9]/g, '') === n) || null;
+}
 function placeCall() {
   if (!dialed) return;
   if (dialed === '112') { startPolice(); return; }
-  if (dialed.replace(/-/g, '') === '0318420000') { startShopCall(); return; }
+  const norm = dialed.replace(/-/g, '');
+  if (norm === '0318420000') { startShopCall(); return; }
+  const shopByNum = findStoreByNumber(norm);
+  if (shopByNum) { startShopCall(shopByNum); return; }
   if (SPECIAL[dialed]) { startSpecialCall(dialed); return; }
+  if (SPECIAL[norm]) { startSpecialCall(norm); return; }
   sfx.bye();
   toast('지금 거신 번호는 없는 번호입니다');
   RECENT.unshift({ name: '없는 번호', num: dialed, time: clock });
@@ -4617,7 +4581,11 @@ function renderRecent() {
     ? RECENT.map(r => `<button class="r" data-call="${r.num}"><span class="ic">📞</span>${r.name}<span>${r.time}</span></button>`).join('')
     : '<div class="mini-note" style="padding:8px 0">최근 통화 기록이 없습니다.</div>';
   $$('#recentList [data-call]').forEach(b => b.addEventListener('click', () => {
-    if (b.dataset.call === '112') startPolice(); else startShopCall();
+    const shopRec = findStoreByNumber(b.dataset.call);
+    if (b.dataset.call === '112') startPolice();
+    else if (SPECIAL[b.dataset.call]) startSpecialCall(b.dataset.call);
+    else if (shopRec) startShopCall(shopRec);
+    else startShopCall();
   }));
 }
 
@@ -4752,9 +4720,16 @@ const SPECIAL = {
           { t: '조금 더 기다릴게요', r: '네, 기다려 주셔서 감사합니다. 좋은 저녁 되세요.' }
         ] }
     ] },
+  /* 010-8975-5303 (이스터에그) */
+  '01089755303': { name: '김민들', icon: '🎻', lines: [
+    '안녕하세요 김민들입니다',
+    '제 번호는 어떻게 하셨죠?',
+    '장난전화하지마세요'
+  ] },
   '1588-0000': null
 };
 SPECIAL['1588-0000'] = SPECIAL['15880000'];
+SPECIAL['010-8975-5303'] = SPECIAL['01089755303'];
 function setCallHeader(name, icon) {
   const n = $('.call-name'), a = $('.call-avatar');
   if (n) n.textContent = name;
@@ -4798,7 +4773,8 @@ function startSpecialCall(num) {
     sfx.answer();
     callInt = setInterval(() => { sec++; $('#callTimer').textContent = '00:' + String(sec).padStart(2, '0'); }, 1000);
     let node = info;
-    await say(info.line);
+    const firstLines = info.lines && info.lines.length ? info.lines : (info.line ? [info.line] : []);
+    for (const l of firstLines) { if (!alive()) return; await say(l); }
     while (alive() && node && node.choices && node.choices.length) {
       const pick = await ask(node.choices);
       if (!alive() || !pick) break;
@@ -4911,7 +4887,8 @@ function startShopCall(store) {
       timeFlow('20:26');
       setStamp('call', clock);
     }
-    RECENT.unshift({ name: st.name, num: '0318420000', time: clock });
+    RECENT.unshift({ name: st.name, num: (st.phone || '0318420000').replace(/[^0-9]/g, ''), time: clock });
+    renderRecent();
     $('#callChoice').innerHTML = '<button class="main" id="callClose">확인</button>';
     $('#callClose').addEventListener('click', () => { sfx.tap(); closeLayer('call'); toast('사장님은 지금 정신이 없다', 2600); });
   }
@@ -4921,7 +4898,8 @@ function startShopCall(store) {
     sfx.bye();
     closeLayer('call');
     if (st.id === 'chicken' && !S.called) { save('called', true); timeFlow('20:26'); setStamp('call', clock); }
-    RECENT.unshift({ name: st.name, num: '0318420000', time: clock });
+    RECENT.unshift({ name: st.name, num: (st.phone || '0318420000').replace(/[^0-9]/g, ''), time: clock });
+    renderRecent();
   };
 }
 function bubble(where, text, who) {
