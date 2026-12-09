@@ -1211,8 +1211,8 @@ body.night #bank{background:#101216}
 .mo-note .napp em{margin-left:auto;font-style:normal;font-weight:700;color:#8b91a0}
 .mo-note b{display:block;margin-top:6px;font-size:12px;font-weight:800;letter-spacing:-.01em}
 .mo-note p{margin-top:4px;font-size:10.5px;line-height:1.65;color:#4d5364;font-weight:600;word-break:keep-all}
-.mo-restart{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(20px + var(--safe));z-index:7;background:rgba(250,250,252,.95);color:#14161c;border-radius:11px;padding:13px 30px;font-size:13px;font-weight:800;text-align:center;opacity:0;transition:opacity .6s;box-shadow:0 10px 26px rgba(0,0,0,.4)}
-.mo-restart.on{opacity:1}
+.mo-restart{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(20px + var(--safe));z-index:7;background:rgba(250,250,252,.95);color:#14161c;border-radius:11px;padding:13px 30px;font-size:13px;font-weight:800;text-align:center;opacity:0;pointer-events:none;transition:opacity .6s;box-shadow:0 10px 26px rgba(0,0,0,.4)}
+.mo-restart.on{opacity:1;pointer-events:auto}
 .statusbar.light{background:#fff;color:#111}
 /* --- 배달앱: 음식 사진 --- */
 .thumb img,.m-thumb img{width:100%;height:100%;object-fit:cover;display:block}
@@ -1372,6 +1372,100 @@ body.night .map-note-btn{background:rgba(30,33,42,.94)}
 .of-clk span.lapse{text-shadow:0 0 18px rgba(255,181,46,.55),0 4px 22px rgba(0,0,0,.6)}
 #sbTime{transition:color .3s ease}
 #sbTime.flow{color:#ffcf7a;text-shadow:0 0 10px rgba(255,181,46,.55)}
+
+/* ============================================================
+   라이트 앱 — 인스타 · 유튜브 · 꿀맛배달 · 주식은 body.night 에서도 밝게
+   (지도 #map 과 같은 방식의 예외. 메신저·은행·폰 홈 등 나머지는 다크 유지)
+   ============================================================ */
+body.night #insta,
+body.night #youtube,
+body.night #stock,
+body.night #stockDetail,
+body.night #home,body.night #search,body.night #orders,body.night #wish,body.night #my,body.night #store,
+body.night #orderAsk,body.night #cartConfirm,body.night #cart,body.night #profile,
+body.night #igPost{
+  color-scheme:light;
+  --bg:#f6f2ec; --card:#ffffff; --card2:#fffdfb; --ink:#18191c; --ink2:#6b6a68; --ink3:#a6a29b;
+  --line:#ece7df; --line2:#f4f0e9; --brand:#ff4a26; --brand-d:#dd3410; --brand-soft:#fff0eb;
+  --shadow:0 8px 22px rgba(30,24,18,.09);
+  color:#18191c;
+}
+body.night #home,body.night #search,body.night #orders,body.night #wish,body.night #my,body.night #store{background:var(--bg)}
+
+/* ---- 주식: 야간 전용 판(총평가손익·내 평단 메모)을 원래 라이트 색으로 ---- */
+body.night #stock .stock-sum{background:linear-gradient(150deg,#eef4ff,#ffffff)}
+body.night #stockDetail .sd-mine{border-color:#b9c6e8;background:rgba(29,78,216,.06);color:#1c356e}
+
+/* ---- 꿀맛배달: 홈 상단 히어로·탭바·리뷰 본문 ---- */
+body.night .home-hero{background:radial-gradient(120% 90% at 82% -10%, rgba(255,120,60,.20), transparent 58%),radial-gradient(90% 70% at 0% 10%, rgba(64,90,190,.14), transparent 60%),linear-gradient(170deg,#fff7f1,#fdeee4 60%,#f8e9de);color:#18191c;border-bottom:1px solid #f0e3d8}
+body.night .home-hero .addr .tag{color:#c2410c;background:#fff1e6;border-color:#ffd9c6}
+body.night .home-hero .searchbar{background:#fff;color:#18191c;border:1px solid #efe6dc;box-shadow:0 6px 18px rgba(120,80,50,.12)}
+body.night .home-hero .searchbar .ph{color:#9a9793}
+body.night .home-hero .chip{background:#fff;border-color:#ecdfd4;color:#5f5b55}
+body.night .home-hero .chip.on{background:var(--brand);border-color:var(--brand);color:#fff}
+body.night .tabbar{background:#fff;border-top:1px solid #ece7df}
+body.night .tabbar .tb{color:#a6a29b}
+body.night .tabbar .tb.on{color:#dd3410}
+body.night #store .rev-text{color:#2b2c30}
+
+/* ---- 인스타그램 ---- */
+body.night #insta{background:#f6f2ec;color:#18191c}
+.ig-top{border-bottom:1px solid #ece7df}
+.ig-top .app-back,.yt-top .app-back{background:#efeae2;color:#4a4844}
+.ig-back{background:#efeae2;color:#5f5b55}
+.ig-av .in{background:#f6f2ec}
+.ig-av .in>div{background:linear-gradient(160deg,#f1ece4,#e4ded4)}
+.ig-stats div{color:#7a756d}
+.ig-stats b{color:#18191c}
+.ig-bio{color:#4c4944}
+.ig-bio b{color:#18191c}
+.ig-bio .hl{color:#2563eb}
+.ig-bio .credit{color:#9a5b06;background:#fff3df;border:1px solid #f6e0b8}
+.ig-btns button,.ig-btns a{background:#efeae2;color:#18191c}
+.ig-btns button.main,.ig-btns a.main{background:#3b7bff;color:#fff}
+.ig-hl div{color:#7a756d}
+.ig-hl .c{border:1.5px solid #ded7cb;background:#fff}
+.ig-grid button{background:#ece7df}
+.ig-note{color:#8d887f}
+.ig-search{background:#efeae2;color:#8a857d}
+.ig-recent-h{color:#18191c}
+.ig-recent-h span{color:#8d887f}
+.ig-rc{background:#fff;border:1px solid #ece7df;color:#18191c}
+.ig-rc img,.ig-rc i{background:#efeae2}
+.ig-creator{background:#f6f2ec}
+.igc-top{border-bottom:1px solid #ece7df}
+.igc-top #igcBack{background:#efeae2;color:#5f5b55}
+.igc-top>span{color:#8d887f}
+.ig-post{background:#fff;border:1px solid #ece7df;box-shadow:0 24px 50px rgba(40,30,20,.25)}
+.ig-post-top .av{background:linear-gradient(150deg,#f1ece4,#e4ded4)}
+.ig-post-top b{color:#18191c}
+.ig-post-img{background:#efeae2}
+.ig-post-acts{color:#18191c}
+.ig-post-body p{color:#262523}
+.ig-post-body small{color:#8d887f}
+
+/* ---- 유튜브 ---- */
+body.night #youtube{background:#f6f2ec;color:#18191c}
+.yt-top{border-bottom:1px solid #ece7df}
+.yt-me small{color:#7a756d}
+.yt-banner{background:linear-gradient(120deg,#ffe7d6,#e6efff 50%,#ffe4ea)}
+.yt-banner-ch .banner-tx{color:#3b2a1e;text-shadow:0 1px 5px rgba(255,255,255,.55);z-index:2;font-weight:700}
+.yt-chcard{background:#fff;border:1px solid #ece7df}
+.yt-chcard small{color:#7a756d}
+.yt-chcard .go{color:#8d887f}
+.yt-backrow{color:#5f5b55}
+.yt-ch .h{color:#6b6a68}
+.yt-ch .cr{color:#a2600a}
+.yt-av{background:#ece7df;border:2px solid #f6f2ec}
+.yt-sub{background:#18191c;color:#fff}
+.yt-sub.on{background:#ece7df;color:#6b6a68}
+.yt-tabs{color:#7a756d;border-bottom:1px solid #ece7df}
+.yt-tabs span.on{color:#18191c;border-bottom:2px solid #18191c}
+.yt-vid{border-bottom:1px solid #efeae2}
+.yt-vid .th{background:#ece7df}
+.yt-vid small{color:#6b6a68}
+.yt-credit{background:#fff;border:1px solid #ece7df;color:#6b6a68}
+.yt-credit b{color:#18191c}
 </style>
 </head>
 <body>
@@ -1723,7 +1817,7 @@ body.night .map-note-btn{background:rgba(30,33,42,.94)}
         </div>
         <div class="yt-scroll" id="ytChannelView" hidden>
           <button class="yt-backrow" id="ytBack">‹ 홈으로</button>
-          <div class="yt-banner"><img src="yt-banner-shih-tzu.webp" alt="시츄 강아지 배너" /><div class="banner-tx">서도창</div></div>
+          <div class="yt-banner yt-banner-ch"><img src="yt-banner-shih-tzu.webp" alt="시츄 강아지 배너" /><div class="banner-tx">서도창</div></div>
           <div class="yt-ch">
             <div class="yt-av"><img src="yt-channel.webp" alt="" /></div>
             <div style="flex:1"><h3>서도창</h3><div class="h">@dozzang_seo · 구독자 1.2만명 · 영상 42개</div><div class="cr">매주 금요일 밤에 올라옴</div></div>
