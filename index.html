@@ -1019,8 +1019,9 @@ body.night #bank{background:#101216}
 /* ================= EAT ================= */
 #eat{background:linear-gradient(175deg,#141018,#0b0a10);color:#fff}
 .eat-wrap{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:calc(20px + var(--top)) 24px calc(24px + var(--safe));text-align:center;gap:16px}
-.eat-art{width:min(100%,300px);border-radius:20px;overflow:hidden;box-shadow:0 30px 70px rgba(0,0,0,.6)}
+.eat-art{width:min(100%,322px);border-radius:20px;overflow:hidden;box-shadow:0 30px 70px rgba(0,0,0,.6)}
 .eat-art svg{width:100%;display:block}
+.eat-art img,.eat-photo{width:100%;display:block;aspect-ratio:4/3;object-fit:cover}
 .eat-wrap h2{font-family:var(--font-display);font-weight:400;font-size:24px}
 .eat-wrap p{font-size:13px;line-height:1.85;color:#b9bfcc}
 .eat-btns{display:flex;flex-direction:column;gap:8px;width:100%;max-width:320px;margin-top:6px}
@@ -2512,7 +2513,7 @@ const S = {
   read: { r1: false, r2: false, r3: false },
   stamps: { p1: '', p2: '', p3: '', call: '', police: '' },
   cart: [], balance: 1264500, tx: [], run: 0, name: '', lastStore: '', endKind: '',
-  orderedStore: '', orderedItem: '', orderedKind: ''
+  orderedStore: '', orderedItem: '', orderedKind: '', orderedImg: ''
 };
 
 function load() {
@@ -2523,6 +2524,7 @@ function load() {
     S.orderedStore = localStorage.getItem(LS('orderedStore')) || '';
     S.orderedItem = localStorage.getItem(LS('orderedItem')) || '';
     S.orderedKind = localStorage.getItem(LS('orderedKind')) || '';
+    S.orderedImg = localStorage.getItem(LS('orderedImg')) || '';
     S.endKind = localStorage.getItem(LS('endKind')) || '';
     ['p1', 'p2', 'p3', 'called', 'ended', 'acro'].forEach(k => { S[k] = localStorage.getItem(LS(k)) === '1'; });
     ['a', 'b', 'c'].forEach(k => { S.tasks[k] = localStorage.getItem(LS('task.' + k)) === '1'; });
@@ -2857,7 +2859,11 @@ function plate(kind, seed) {
     fried: ['#e8ab48', '#c98a2c'], yang: ['#cf4a2a', '#9c2f18'], ban: ['#e8ab48', '#cf4a2a'],
     gan: ['#b57a3a', '#8a5522'], cheese: ['#f4d98c', '#d9b64f'], cola: ['#d9dde3', '#a7aeb8'],
     kimbap: ['#3d6b3a', '#254a24'], pizza: ['#e8a23c', '#b76a1c'], gukbap: ['#f0e4d2', '#cfae86'],
-    jokbal: ['#8a5a3c', '#5e3a25'], banjeom: ['#d8b28a', '#b58a5e']
+    jokbal: ['#8a5a3c', '#5e3a25'], banjeom: ['#4a3120', '#2a1a10'], tteok: ['#cf4a2a', '#9c2f18'],
+    cake: ['#e6cfa8', '#c9a877'], ramyeon: ['#d9733a', '#a94a1c'], suyuk: ['#e0c4a8', '#bf9a78'],
+    sundae: ['#4a2a1c', '#2c160d'], bossam: ['#e2c2a2', '#bf9573'], makguksu: ['#e8dfc8', '#c9bb9a'],
+    banban: ['#e0a040', '#c2411f'], ganjang: ['#b07a34', '#84551c'], jjamppong: ['#d2542a', '#9c3110'],
+    tangsuyuk: ['#e0a352', '#b9762c'], gunmandu: ['#e8c98a', '#c9a35c'], dessert: ['#e6cfa8', '#c9a877']
   };
   const c = colors[kind] || colors.fried;
   return `<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
@@ -2872,6 +2878,11 @@ function plate(kind, seed) {
     <ellipse cx="60" cy="55" rx="14" ry="10" fill="${c[1]}"/>
     <ellipse cx="50" cy="47" rx="16" ry="10" fill="${c[0]}"/>
     <ellipse cx="38" cy="50" rx="8" ry="5" fill="#fff" opacity=".18"/>
+  </g>` : ''}
+  ${['fried', 'yang', 'ban', 'gan', 'cheese', 'kimbap', 'pizza', 'gukbap', 'cola'].indexOf(kind) < 0 ? `<g>
+    <ellipse cx="50" cy="59" rx="25" ry="12.5" fill="${c[1]}"/>
+    <ellipse cx="50" cy="56" rx="23" ry="11" fill="${c[0]}"/>
+    <ellipse cx="41" cy="52" rx="7" ry="3.4" fill="#fff" opacity=".16"/>
   </g>` : ''}
   <circle cx="66" cy="49" r="3" fill="#fff" opacity=".5"/>
   <circle cx="44" cy="43" r="2" fill="#fff" opacity=".35"/>
@@ -3131,58 +3142,61 @@ const FOOD_IMG = {
 const WISH_DEFAULT = ['tteok', 'dessert'];
 
 const MENU = [
-  { n: '황금 후라이드 한마리', d: '국내산 닭 · 12시간 숙성 반죽', p: 19000, k: 'fried', best: true },
-  { n: '매콤 양념치킨', d: '직접 만든 양념 소스, 순한맛 선택 가능', p: 20000, k: 'yang' },
-  { n: '반반치킨 (후라이드+양념)', d: '한 마리로 두 가지 맛', p: 20500, k: 'ban', best: true },
-  { n: '간장마늘치킨', d: '짭조름한 간장 베이스에 구운 마늘', p: 21000, k: 'gan' },
-  { n: '치즈볼 5개', d: '쭉 늘어나는 모짜렐라', p: 4500, k: 'cheese' },
-  { n: '콜라 1.25L', d: '시원한 탄산음료', p: 2500, k: 'cola' }
+  { n: '황금 후라이드 한마리', d: '국내산 닭 · 12시간 숙성 반죽', p: 19000, k: 'fried', best: true, img: 'food-chicken.webp' },
+  { n: '매콤 양념치킨', d: '직접 만든 양념 소스, 순한맛 선택 가능', p: 20000, k: 'yang', img: 'food-yang.webp' },
+  { n: '반반치킨 (후라이드+양념)', d: '한 마리로 두 가지 맛', p: 20500, k: 'ban', best: true, img: 'food-banban.webp' },
+  { n: '간장마늘치킨', d: '짭조름한 간장 베이스에 구운 마늘', p: 21000, k: 'gan', img: 'food-ganjang.webp' },
+  { n: '치즈볼 5개', d: '쭉 늘어나는 모짜렐라', p: 4500, k: 'cheese', img: 'food-cheese.webp' },
+  { n: '콜라 1.25L', d: '시원한 탄산음료', p: 2500, k: 'cola', img: 'food-cola.webp' }
 ];
 const MENUS = {
   chicken: MENU,
   kimbap: [
-    { n: '참치김밥', d: '참치와 마요, 단무지', p: 4500, k: 'kimbap', best: true },
-    { n: '치즈김밥', d: '고소한 슬라이스 치즈', p: 4500, k: 'kimbap' },
-    { n: '라면', d: '매운맛 선택 가능', p: 5000, k: 'gukbap' },
-    { n: '떡볶이', d: '쌀떡 · 순한맛', p: 6000, k: 'tteok' }
+    { n: '참치김밥', d: '참치와 마요, 단무지', p: 4500, k: 'kimbap', best: true, img: 'food-kimbap.webp' },
+    { n: '치즈김밥', d: '고소한 슬라이스 치즈', p: 4500, k: 'kimbap', img: 'food-cheesegimbap.webp' },
+    { n: '라면', d: '매운맛 선택 가능', p: 5000, k: 'gukbap', img: 'food-ramyeon.webp' },
+    { n: '떡볶이', d: '쌀떡 · 순한맛', p: 6000, k: 'tteok', img: 'food-tteok.webp' }
   ],
   pizza: [
-    { n: '페퍼로니 피자 L', d: '화덕 450도, 도우 24시간 숙성', p: 21900, k: 'pizza', best: true },
-    { n: '고구마 피자 L', d: '달콤한 고구마 무스', p: 23900, k: 'pizza' },
-    { n: '갈릭 브레드', d: '버터 갈릭 소스', p: 6900, k: 'cheese' },
-    { n: '콜라 1.25L', d: '시원한 탄산', p: 2500, k: 'cola' }
+    { n: '페퍼로니 피자 L', d: '화덕 450도, 도우 24시간 숙성', p: 21900, k: 'pizza', best: true, img: 'food-pizza.webp' },
+    { n: '고구마 피자 L', d: '달콤한 고구마 무스', p: 23900, k: 'pizza', img: 'food-sweetpotato-pizza.webp' },
+    { n: '갈릭 브레드', d: '버터 갈릭 소스', p: 6900, k: 'cheese', img: 'food-garlicbread.webp' },
+    { n: '콜라 1.25L', d: '시원한 탄산', p: 2500, k: 'cola', img: 'food-cola.webp' }
   ],
   gukbap: [
-    { n: '순대국밥', d: '24시간 끓인 사골 육수', p: 10000, k: 'gukbap', best: true },
-    { n: '수육 백반', d: '삶은 수육 한 접시', p: 13000, k: 'jokbal' },
-    { n: '순대 추가', d: '내장 별도', p: 4000, k: 'gukbap' },
-    { n: '콜라 500ml', d: '', p: 2000, k: 'cola' }
+    { n: '순대국밥', d: '24시간 끓인 사골 육수', p: 10000, k: 'gukbap', best: true, img: 'food-gukbap.webp' },
+    { n: '수육 백반', d: '삶은 수육 한 접시', p: 13000, k: 'jokbal', img: 'food-suyuk.webp' },
+    { n: '순대 추가', d: '내장 별도', p: 4000, k: 'gukbap', img: 'food-sundae.webp' },
+    { n: '콜라 500ml', d: '', p: 2000, k: 'cola', img: 'food-cola.webp' }
   ],
   jokbal: [
-    { n: '족발 (앞다리) 소', d: '2~3인분', p: 26000, k: 'jokbal', best: true },
-    { n: '보쌈 정식', d: '김치 · 새우쟕', p: 24000, k: 'jokbal' },
-    { n: '막국수', d: '동치미 육수', p: 9000, k: 'banjeom' },
-    { n: '콜라 1.25L', d: '', p: 2500, k: 'cola' }
+    { n: '족발 (앞다리) 소', d: '2~3인분', p: 26000, k: 'jokbal', best: true, img: 'food-jokbal.webp' },
+    { n: '보쌈 정식', d: '김치 · 새우쟕', p: 24000, k: 'jokbal', img: 'food-bossam.webp' },
+    { n: '막국수', d: '동치미 육수', p: 9000, k: 'banjeom', img: 'food-makguksu.webp' },
+    { n: '콜라 1.25L', d: '', p: 2500, k: 'cola', img: 'food-cola.webp' }
   ],
   banjeom: [
-    { n: '짜장면', d: '직접 볶은 춘장', p: 7000, k: 'banjeom', best: true },
-    { n: '짬뽕', d: '얼큰한 해물 육수', p: 9000, k: 'yang' },
-    { n: '탕수육 (소)', d: '바삭한 튀김옷', p: 18000, k: 'fried' },
-    { n: '군만두', d: '6개', p: 5000, k: 'fried' }
+    { n: '짜장면', d: '직접 볶은 춘장', p: 7000, k: 'banjeom', best: true, img: 'food-jjajang.webp' },
+    { n: '짬뽕', d: '얼큰한 해물 육수', p: 9000, k: 'yang', img: 'food-jjamppong.webp' },
+    { n: '탕수육 (소)', d: '바삭한 튀김옷', p: 18000, k: 'fried', img: 'food-tangsuyuk.webp' },
+    { n: '군만두', d: '6개', p: 5000, k: 'fried', img: 'food-gunmandu.webp' }
   ],
   tteok: [
-    { n: '쌀떡볶이 2인분', d: '쫄깃한 쌀떡 · 매콤달콤', p: 9000, k: 'tteok', best: true },
-    { n: '떡볶이+순대 세트', d: '떡볶이 1인분 + 순대 반 접시', p: 13500, k: 'tteok' },
-    { n: '모둠튀김', d: '김말이·오징어·고구마', p: 6000, k: 'fried' },
-    { n: '콜라 500ml', d: '', p: 2000, k: 'cola' }
+    { n: '쌀떡볶이 2인분', d: '쫄깃한 쌀떡 · 매콤달콤', p: 9000, k: 'tteok', best: true, img: 'food-tteok.webp' },
+    { n: '떡볶이+순대 세트', d: '떡볶이 1인분 + 순대 반 접시', p: 13500, k: 'tteok', img: 'food-tteok-sundae.webp' },
+    { n: '모둠튀김', d: '김말이·오징어·고구마', p: 6000, k: 'fried', img: 'food-modum-twigim.webp' },
+    { n: '콜라 500ml', d: '', p: 2000, k: 'cola', img: 'food-cola.webp' }
   ],
   dessert: [
-    { n: '밤 티라미수', d: '부드러운 마스카포네 크림', p: 7500, k: 'cake', best: true },
-    { n: '치즈 케이크 조각', d: '진한 뉴욕 스타일', p: 6900, k: 'cake' },
-    { n: '초코칩 쿠키 4개', d: '따뜻하게 데워서', p: 5500, k: 'cake' },
-    { n: '카페라떼', d: 'ICE · 원두 갈아서', p: 4500, k: 'cola' }
+    { n: '밤 티라미수', d: '부드러운 마스카포네 크림', p: 7500, k: 'cake', best: true, img: 'food-tiramisu.webp' },
+    { n: '치즈 케이크 조각', d: '진한 뉴욕 스타일', p: 6900, k: 'cake', img: 'food-cheesecake.webp' },
+    { n: '초코칩 쿠키 4개', d: '따뜻하게 데워서', p: 5500, k: 'cake', img: 'food-cookie.webp' },
+    { n: '카페라떼', d: 'ICE · 원두 갈아서', p: 4500, k: 'cola', img: 'food-latte.webp' }
   ]
 };
+/* 메뉴 이름 → 사진 (이전 저장값에 사진 정보가 없을 때 되찾는 용도) */
+const ITEM_IMG = {};
+Object.keys(MENUS).forEach(sid => (MENUS[sid] || []).forEach(m => { if (m.img) ITEM_IMG[m.n] = m.img; }));
 
 const SECRET_LINES = [
   '구워서 바로 와서 그런지 겉이 진짜 바삭했어요',
@@ -4265,7 +4279,7 @@ function openStore(id) {
     `<div class="menu-item">
       <div class="m-info"><b>${m.n}</b><small>${m.d}</small><span class="m-price">${fmt(m.p)}원</span></div>
       <div class="cart-side">
-        <div class="m-thumb"><img src="${FOOD_IMG[m.k] || 'food-chicken.webp'}" alt="" />${m.best ? '<span class="best">BEST</span>' : ''}</div>
+        <div class="m-thumb"><img src="${m.img || FOOD_IMG[m.k] || s.img || 'food-chicken.webp'}" alt="${m.n}" />${m.best ? '<span class="best">BEST</span>' : ''}</div>
         <button class="add-btn" data-add="${i}">담기</button>
       </div>
     </div>`).join('');
@@ -6382,7 +6396,7 @@ function pushCartItem(storeId, idx) {
   const key = storeId + '|' + idx;
   const line = S.cart.find(x => x.key === key);
   if (line) line.q++;
-  else S.cart.push({ key: key, storeId: storeId, k: m.k || 'fried', n: m.n, p: m.p, q: 1 });
+  else S.cart.push({ key: key, storeId: storeId, k: m.k || 'fried', n: m.n, p: m.p, q: 1, img: m.img || '' });
   saveJSON('cart', S.cart);
   sfx.soft();
   renderCartBar();
@@ -6479,6 +6493,7 @@ function payNow() {
     save('orderedStore', (st && st.name) || S.cart[0].storeId || '');
     save('orderedItem', S.cart[0].n || '');
     save('orderedKind', S.cart[0].k || 'fried');
+    save('orderedImg', S.cart[0].img || (ITEM_IMG[S.cart[0].n] || ''));
     S.tx.unshift({ name: '꿀맛배달', memo: orderSummary(), amount: -total, time: '10.21 20:47' });
     saveJSON('tx', S.tx);
     timeFlow('20:47');
@@ -6590,9 +6605,29 @@ function trackMapSVG() {
 }
 
 /* ============ eat + bad ending ============ */
+/* 주문한 메뉴의 사진: 저장된 사진 → 메뉴 이름 → 종류 → 가게 대표 사진 순으로 찾는다 */
+function eatPhoto(item, kind, storeName) {
+  if (S.orderedImg) return S.orderedImg;
+  if (item && ITEM_IMG[item]) return ITEM_IMG[item];
+  if (kind && FOOD_IMG[kind]) return FOOD_IMG[kind];
+  const st = STORES.find(x => x.name === storeName || x.id === storeName);
+  return (st && st.img) || 'food-chicken.webp';
+}
 function renderEat() {
   const kind = S.orderedKind || 'fried';
-  if (kind && ['fried', 'yang', 'ban', 'gan', 'cheese'].indexOf(kind) < 0) {
+  const photo = eatPhoto(S.orderedItem, kind, S.orderedStore);
+  if (photo) {
+    const art = $('#eatArt');
+    art.innerHTML = '';
+    const im = document.createElement('img');
+    im.className = 'eat-photo';
+    im.alt = S.orderedItem || '주문한 음식';
+    im.decoding = 'async';
+    /* 사진을 못 불러오면 그림으로 대체해 빈 접시가 남지 않게 한다 */
+    im.addEventListener('error', () => { art.innerHTML = plate(kind); }, { once: true });
+    im.src = photo;
+    art.appendChild(im);
+  } else if (kind && ['fried', 'yang', 'ban', 'gan', 'cheese'].indexOf(kind) < 0) {
     $('#eatArt').innerHTML = plate(kind);
   } else {
   $('#eatArt').innerHTML = `<svg viewBox="0 0 300 240" xmlns="http://www.w3.org/2000/svg">
