@@ -5201,6 +5201,55 @@ const GB_FALLBACK = [
   { n: '김대리', t: '오늘도 무사히 퇴근하시길.', ts: 1792491240000 },
   { n: '초코칩', t: '진엔딩 보고 한참 멍하니 있었네요.', ts: 1792404840000 }
 ];
+/* 공용 방명록: guestbook.json(깃허브 페이지)에서 모두의 글을 읽고,
+   새 글은 구글 폼으로 보내 서버 쪽에 모은다(예약 작업이 응답을 guestbook.json에 옮겨 적음). */
+const GB_URL = 'https://mindeulg-pixel.github.io/Oneuldo-toegeun/guestbook.json';
+const GB_FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSfTQ0KIfFsbJVXLPVb77dIl-moUP6q3t2G7Ya19WsKxf9uOcA/formResponse';
+const GB_F_NAME = 'entry.1527231963';
+const GB_F_TEXT = 'entry.975953678';
+const GB_QUEUE_KEY = 'bm.gbq';
+let GB_SERVER = [];
+let GB_LOADING = false;
+function gbNorm(s) { return String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); }
+function gbLoadServer() {
+  if (GB_LOADING) return;
+  GB_LOADING = true;
+  let p;
+  try { p = fetch(GB_URL + '?t=' + Date.now(), { cache: 'no-store' }); } catch (e) { GB_LOADING = false; return; }
+  p.then(r => (r && r.ok) ? r.json() : Promise.reject(new Error('http ' + (r && r.status)))).then(j => {
+    const arr = Array.isArray(j) ? j : ((j && Array.isArray(j.entries)) ? j.entries : []);
+    const del = (!Array.isArray(j) && j && Array.isArray(j.deletedIds)) ? j.deletedIds.map(String) : [];
+    GB_SERVER = arr.map(e => ({
+      n: String((e && e.n) || '').slice(0, 12),
+      t: String((e && e.t) || '').slice(0, 160),
+      ts: Number(e && e.ts) || 0,
+      sid: (e && e.id) ? String(e.id) : '',
+      shared: true
+    })).filter(e => e.n && e.t && del.indexOf(e.sid) < 0 && del.indexOf(String(e.ts)) < 0);
+  }).catch(() => { }).then(() => { GB_LOADING = false; gbRender(); });
+}
+function gbQueue() { try { return JSON.parse(localStorage.getItem(GB_QUEUE_KEY) || '[]') || []; } catch (e) { return []; } }
+function gbQueueSave(a) { try { localStorage.setItem(GB_QUEUE_KEY, JSON.stringify(a.slice(-20))); } catch (e) { } }
+function gbPost(entry) {
+  try {
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) return false;
+    const body = GB_F_NAME + '=' + encodeURIComponent(entry.n) + '&' + GB_F_TEXT + '=' + encodeURIComponent(entry.t);
+    fetch(GB_FORM, {
+      method: 'POST', mode: 'no-cors', keepalive: true,
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+      body: body
+    }).catch(() => { });
+    return true;
+  } catch (e) { return false; }
+}
+function gbQueuePush(entry) { const q = gbQueue(); q.push({ n: entry.n, t: entry.t, ts: entry.ts }); gbQueueSave(q); }
+function gbFlushQueue() {
+  const q = gbQueue();
+  if (!q.length || (typeof navigator !== 'undefined' && navigator.onLine === false)) return;
+  const rest = [];
+  q.forEach(e => { if (!gbPost(e)) rest.push(e); });
+  gbQueueSave(rest);
+}
 /* 제작자 모드: 관리 버튼 → 비밀번호 인증. 인증은 이 탭(세션)에만 유지되고 저장되지 않는다. */
 const GB_PW = 'pass9981';
 function gbCreatorMode() {
@@ -5239,19 +5288,31 @@ function gbEsc(s) {
   return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 function gbRead() {
-  const list = [];
+  const local = [];
   try {
     for (let i = 0; i < localStorage.length; i++) {
       const k = localStorage.key(i);
       if (!k || k.indexOf('bm.gb.') !== 0) continue;
       try {
         const v = JSON.parse(localStorage.getItem(k) || 'null');
-        if (v && v.n && !gbDeletedMark(v.ts)) { v.key = k; list.push(v); }
+        if (v && v.n && !gbDeletedMark(v.ts)) { v.key = k; local.push(v); }
       } catch (e) { }
     }
   } catch (e) { }
-  GB_FALLBACK.forEach(v => { if (!gbDeletedMark(v.ts) && !list.some(x => x.ts === v.ts)) list.push(v); });
-  return list.sort((a, b) => (b.ts || 0) - (a.ts || 0)).slice(0, 20);
+  const list = [], seenTs = {}, seenKey = {};
+  const add = v => {
+    if (!v || !v.n) return;
+    const ts = Number(v.ts) || 0;
+    const key = gbNorm(v.n) + '\u0000' + gbNorm(v.t);
+    if ((ts && seenTs[ts]) || seenKey[key]) return;
+    list.push(v);
+    if (ts) seenTs[ts] = 1;
+    seenKey[key] = 1;
+  };
+  local.forEach(add);
+  GB_SERVER.forEach(v => { if (!gbDeletedMark(v.ts)) add(v); });
+  GB_FALLBACK.forEach(v => { if (!gbDeletedMark(v.ts)) add(v); });
+  return list.sort((a, b) => (b.ts || 0) - (a.ts || 0)).slice(0, 30);
 }
 function gbTime(ts) {
   try {
@@ -5294,6 +5355,7 @@ function gbSend() {
     saved = true;
   } catch (e) { saved = false; }
   if (!saved) GB_FALLBACK.unshift(entry);
+  if (saved) { if (!gbPost(entry)) gbQueuePush(entry); }
   textEl.value = '';
   sfx.check();
   toast(saved ? '후기를 남겼어요' : '이 기기에만 남겼어요', 1800);
@@ -5319,6 +5381,7 @@ function showEnding() {
   save('stage', 'phone');
   const gbn = $('#gbName');
   if (gbn && !gbn.value) gbn.value = fullName();
+  gbLoadServer();
   gbRender();
   $('#endArt').innerHTML = ART.endArt();
   $('#endText').innerHTML =
@@ -5349,6 +5412,7 @@ const gbPwOkBtn = $('#gbPwOk');
 if (gbPwOkBtn) gbPwOkBtn.addEventListener('click', () => { sfx.tap(); gbSubmitPw(); });
 const gbPwInput = $('#gbPw');
 if (gbPwInput) gbPwInput.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); gbSubmitPw(); } });
+try { window.addEventListener('online', gbFlushQueue); gbFlushQueue(); } catch (e) { }
 function syncCreatorTools() {
   const on = gbCreatorMode();
   const ab = $('#gbAdmin'); if (ab) ab.textContent = on ? '관리 중' : '관리';
