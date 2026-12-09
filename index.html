@@ -7067,6 +7067,8 @@ function sleepIntoMorning(ordered) {
 /* ============ morning ending ============ */
 let moTimers = [];
 let moSteps = [], moIdx = -1;
+/* 아침 TV 뉴스 음성이 한 번 끝났는지. 끝난 뒤에는 터치해도 처음부터 다시 틀지 않는다. */
+let moAudDone = false;
 function morningEnding(ordered) {
   save('bad', true);
   save('sawBad', true);
@@ -7100,8 +7102,10 @@ function morningEnding(ordered) {
   setClock('11:02');
   go('morning');
   const aud = $('#moAud');
+  moAudDone = false;
   if (aud) {
     try {
+      aud.onended = () => { moAudDone = true; };
       aud.volume = Math.max(0, Math.min(1, 0.9 * gvol));
       aud.currentTime = 0;
       if (!muted) { const p = aud.play(); if (p && p.catch) p.catch(() => { }); }
@@ -7284,7 +7288,7 @@ function boot() {
   const moBox = $('#morning');
   if (moBox) moBox.addEventListener('click', e => {
     const a = $('#moAud');
-    if (a && !muted && a.paused) { try { const p = a.play(); if (p && p.catch) p.catch(() => { }); } catch (err) { } }
+    if (a && !muted && a.paused && !moAudDone && !a.ended) { try { const p = a.play(); if (p && p.catch) p.catch(() => { }); } catch (err) { } }
     if (e.target && e.target.closest && e.target.closest('#moRestart')) return;
     moAdvance();
   });
