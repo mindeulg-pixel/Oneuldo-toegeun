@@ -1194,7 +1194,8 @@ body.night #bank{background:#101216}
 .mo-news .bar b{font-size:8.5px;font-weight:800;letter-spacing:.14em}
 .mo-news .bar span{font-size:8px;font-weight:700;letter-spacing:.1em;color:rgba(255,255,255,.72)}
 .mo-news p{padding:10px 12px 11px;font-size:13.5px;line-height:1.55;font-weight:700;color:#f7f9fc;word-break:keep-all}
-.mo-lines{position:absolute;left:16px;right:16px;bottom:calc(13% + var(--safe));z-index:5;height:104px;padding:14px 18px;display:grid;place-items:center;text-align:center;background:rgba(5,7,12,.72);border:1px solid rgba(255,255,255,.12);border-radius:16px;backdrop-filter:blur(6px);box-sizing:border-box}
+.mo-lines{position:absolute;left:16px;right:16px;bottom:calc(13% + var(--safe));z-index:5;height:104px;padding:14px 18px;display:grid;place-items:center;text-align:center;background:rgba(5,7,12,.72);border:1px solid rgba(255,255,255,.12);border-radius:16px;backdrop-filter:blur(6px);box-sizing:border-box;opacity:0;pointer-events:none;transition:opacity .28s ease}
+.mo-lines.on{opacity:1;pointer-events:auto}
 .mo-l1,.mo-l2,.mo-l2b,.mo-l3{grid-area:1/1;width:100%;margin:0;opacity:0;transition:opacity .2s ease;word-break:keep-all;font-family:var(--font-body);font-size:16.5px;line-height:1.65;font-weight:700;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.9)}
 .mo-l1.on,.mo-l2.on,.mo-l2b.on,.mo-l3.on{opacity:1;display:block}
 .mo-phone{position:absolute;left:50%;top:28%;transform:translate(-50%,16px);width:min(72%,262px);z-index:6;border-radius:26px;background:linear-gradient(180deg,#1b1f2b,#0c0f17);border:1px solid rgba(255,255,255,.14);box-shadow:0 30px 60px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.04);padding:0 10px 11px;opacity:0;transition:opacity .5s ease,transform .5s cubic-bezier(.2,.9,.3,1)}
@@ -7146,6 +7147,8 @@ function morningEnding(ordered) {
   const mt = (fn, ms) => { const id = setTimeout(fn, ms); moTimers.push(id); return id; };
   moSteps = ordered ? ['l2', 'l2b', 'news', 'phone', 'l3', 'restart'] : ['l2', 'l2b', 'news', 'phone', 'l1', 'restart'];
   moIdx = -1;
+  const moLinesWrap = $('.mo-lines');
+  if (moLinesWrap) moLinesWrap.classList.remove('on');
   $('#moL1').classList.remove('on');
   $('#moL2').classList.remove('on');
   $('#moL2b').classList.remove('on');
@@ -7187,7 +7190,7 @@ let moLineWait = false, moTypeInt = null;
 /* 대사는 한 번에 하나만: 고정 크기 중앙 창에서 말하는 것처럼 한 글자씩 타이핑한다. */
 function moSayLine(id, step) {
   if (moTypeInt) { clearInterval(moTypeInt); moTypeInt = null; }
-  ['moL1', 'moL2', 'moL3'].forEach(x => { const el = $('#' + x); if (el) el.classList.remove('on'); });
+  ['moL1', 'moL2', 'moL2b', 'moL3'].forEach(x => { const el = $('#' + x); if (el) el.classList.remove('on'); });
   moLineWait = true;
   $('#moTap').classList.remove('on');
   const el = $('#' + id);
@@ -7197,6 +7200,9 @@ function moSayLine(id, step) {
   el.textContent = '';
   const tid = setTimeout(() => {
     if (moIdx !== step) return;
+    /* 첫 글자가 찍히는 순간에야 대사 창을 띄운다(대사 없는 대기 시간에는 빈 창이 보이지 않게) */
+    const wrap = $('.mo-lines');
+    if (wrap) wrap.classList.add('on');
     el.classList.add('on');
     let i = 0;
     moTypeInt = setInterval(() => {
