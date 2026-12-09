@@ -2127,7 +2127,7 @@ body.night #youtube{background:#f6f2ec;color:#18191c}
           <div class="track-map" id="trackMap"></div>
           <div class="steps" id="trackSteps">
             <div class="step on" data-s="0"><div class="dotcol"><span class="d"></span><span class="ln"></span></div><div class="tx"><b>주문 접수</b><small id="ts0">20:47</small></div></div>
-            <div class="step" data-s="1"><div class="dotcol"><span class="d"></span><span class="ln"></span></div><div class="tx"><b>조리 중</b><small>사장님이 닭을 튀기고 있어요</small></div></div>
+            <div class="step" data-s="1"><div class="dotcol"><span class="d"></span><span class="ln"></span></div><div class="tx"><b>조리 중</b><small id="ts1">사장님이 닭을 튀기고 있어요</small></div></div>
             <div class="step" data-s="2"><div class="dotcol"><span class="d"></span><span class="ln"></span></div><div class="tx"><b>배달 출발</b><small>라이더가 픽업했습니다</small></div></div>
             <div class="step" data-s="3"><div class="dotcol"><span class="d"></span></div><div class="tx"><b>도착</b><small>문 앞에 놓아두었습니다</small></div></div>
           </div>
@@ -6569,6 +6569,22 @@ function renderBank() {
 }
 
 /* ============ tracking ============ */
+/* 배달 추적 '조리 중' 안내 — 가게마다 메뉴에 맞는 문구 */
+const TRACK_COOK = {
+  chicken: '사장님이 닭을 튀기고 있어요',
+  kimbap: '사장님이 김밥을 정성껏 말고 있어요',
+  pizza: '사장님이 화덕에서 피자를 굽고 있어요',
+  gukbap: '사장님이 뚝배기에 국밥을 끓이고 있어요',
+  jokbal: '사장님이 족발과 보쌈을 썰고 있어요',
+  banjeom: '사장님이 웍에 면과 불맛을 볶고 있어요',
+  tteok: '사장님이 떡볶이를 끓이고 있어요',
+  dessert: '사장님이 커피와 디저트를 준비하고 있어요'
+};
+function trackCookLine(store) {
+  const key = String(store || '');
+  const st = STORES.find(x => x.id === key || x.name === key);
+  return TRACK_COOK[(st && st.id) || 'chicken'] || TRACK_COOK.chicken;
+}
 function startTracking() {
   go('track');
   const steps = $$('#trackSteps .step');
@@ -6576,6 +6592,8 @@ function startTracking() {
   $('#trackAction').innerHTML = '';
   const ts = $('#trackStore');
   if (ts) ts.textContent = S.orderedStore || S.lastStore || '황금바삭 야식치킨';
+  const t1 = $('#ts1');
+  if (t1) t1.textContent = trackCookLine(S.orderedStore || S.lastStore || '');
   $('#trackEta').textContent = '예상 도착 21:12 · 우리집까지 2.1km';
   $('#ts0').textContent = '20:47';
   $('#trackMap').innerHTML = trackMapSVG();
