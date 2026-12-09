@@ -7218,14 +7218,19 @@ function moStartTv(step) {
   moAudOn = true;
   moSayLine('moL2b', step);
   if (muted) return;
-  try { tone(880, 0.06, 'sine', 0.08); tone(1320, 0.09, 'sine', 0.08, 0.07); } catch (e) { }
   const aud = $('#moAud');
   if (!aud) return;
   aud.volume = Math.max(0, Math.min(1, 0.9 * gvol));
+  /* "TV를 켠다."가 화면에 다 나온 뒤 살짝 텀을 두고 삐빅 → 뉴스 음성 순서로 시작한다. */
+  const beepId = setTimeout(() => {
+    if (!moAudOn || muted) return;
+    try { tone(880, 0.06, 'sine', 0.08); tone(1320, 0.09, 'sine', 0.08, 0.07); } catch (e) { }
+  }, 750);
+  moTimers.push(beepId);
   const id = setTimeout(() => {
     if (!moAudOn || muted || moAudDone || !aud.paused) return;
     try { const p = aud.play(); if (p && p.catch) p.catch(() => { }); } catch (e) { }
-  }, 120);
+  }, 950);
   moTimers.push(id);
 }
 function moAdvance() {
