@@ -5197,11 +5197,7 @@ function cineAdvance() {
   $('#cineTap').classList.add('on');
 }
 /* ============ 진엔딩 방명록 ============ */
-const GB_FALLBACK = [
-  { n: '밤샘러', t: '새벽에 하다가 등골이 오싹했어요. 리뷰 사진 다시 보러 갑니다.', ts: 1792561440000 },
-  { n: '김대리', t: '오늘도 무사히 퇴근하시길.', ts: 1792491240000 },
-  { n: '초코칩', t: '진엔딩 보고 한참 멍하니 있었네요.', ts: 1792404840000 }
-];
+const GB_FALLBACK = [];
 /* 공용 방명록: guestbook.json(깃허브 페이지)에서 모두의 글을 읽고,
    새 글은 구글 폼으로 보내 서버 쪽에 모은다(예약 작업이 응답을 guestbook.json에 옮겨 적음). */
 const GB_URL = 'https://mindeulg-pixel.github.io/Oneuldo-toegeun/guestbook.json';
