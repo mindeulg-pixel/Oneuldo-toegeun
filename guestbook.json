@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-12T02:32:49Z",
+  "updated": "2026-12-12T02:39:50Z",
   "note": "《오늘도 퇴근》 진엔딩 공용 방명록. Google Forms 응답을 예약 작업이 이 파일로 옮겨 적고 git push 합니다.",
   "entries": [
     {
@@ -14,6 +14,12 @@
       "n": "홍감귤",
       "t": "평소 추리 게임을 좋아하던 사람들과 함께 하니, 작은 단서도 놓치지 않을 수 있었어요. 이 영광을 김민들씨에게 돌립니다.",
       "ts": 1797042559607
+    },
+    {
+      "id": "ACYDBNgq8AP2jY8QkNcs69nPwYTXeDrU8DiOoOH_ldITyjTgwr5L19Dluz5lBYiiPE_7K4U",
+      "n": "김민지",
+      "t": "민들맨들 천재만재 사랑해요 움쫙",
+      "ts": 1797043109186
     }
   ],
   "deletedIds": [
