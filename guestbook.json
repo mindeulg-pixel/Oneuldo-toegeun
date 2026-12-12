@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-09T07:52:56Z",
+  "updated": "2026-12-12T02:32:49Z",
   "note": "《오늘도 퇴근》 진엔딩 공용 방명록. Google Forms 응답을 예약 작업이 이 파일로 옮겨 적고 git push 합니다.",
   "entries": [
     {
@@ -8,6 +8,12 @@
       "n": "노혜린",
       "t": "치킨 먹고 사람 살렸네요 역시 치킨짱",
       "ts": 1796802707897
+    },
+    {
+      "id": "ACYDBNgrIs9DK8FgrTqpnsTGKuG_a4sayhOenfmt4F14ygcSkITd3U6wlnxEn9iyKU5mfmE",
+      "n": "홍감귤",
+      "t": "평소 추리 게임을 좋아하던 사람들과 함께 하니, 작은 단서도 놓치지 않을 수 있었어요. 이 영광을 김민들씨에게 돌립니다.",
+      "ts": 1797042559607
     }
   ],
   "deletedIds": [
